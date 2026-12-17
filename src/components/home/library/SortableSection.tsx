@@ -1,20 +1,8 @@
 "use client"
 
-import {
-  closestCenter,
-  DndContext,
-  KeyboardSensor,
-  PointerSensor,
-  useSensor,
-  useSensors,
-  type DragEndEvent,
-} from "@dnd-kit/core"
-import {
-  rectSortingStrategy,
-  SortableContext,
-  sortableKeyboardCoordinates,
-  verticalListSortingStrategy,
-} from "@dnd-kit/sortable"
+import { useDndContext, useDroppable } from "@dnd-kit/core"
+import { SortableContext } from "@dnd-kit/sortable"
+import type { DropHint } from "@/client/hooks/useLibraryDrag"
 import type { LibraryView } from "@/client/store/prefs"
 import type { CourseSummary } from "@/shared/types"
 import { CourseCard } from "./CourseCard"
@@ -23,46 +11,52 @@ import { SortableItem } from "./SortableItem"
 import styles from "./library.module.css"
 
 interface Props {
-  title?: string
+  id: "pinned" | "rest"
+  title: string
   courses: CourseSummary[]
   view: LibraryView
   dragDisabled: boolean
-  onMove: (from: number, to: number) => void
+  showEmpty: boolean
+  hint: DropHint
 }
 
-/** One draggable group (Pinned / All). Items only move within their own group. */
-export const SortableSection = ({ title, courses, view, dragDisabled, onMove }: Props) => {
-  const sensors = useSensors(
-    useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
-    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
-  )
-  if (!courses.length) {
+/** Both sections share the library's drag context, including their empty drop targets. */
+export const SortableSection = ({ id, title, courses, view, dragDisabled, showEmpty, hint }: Props) => {
+  const { setNodeRef } = useDroppable({ id, disabled: dragDisabled, data: { empty: !courses.length } })
+  const { over, active } = useDndContext()
+  if (!courses.length && !showEmpty) {
     return null
   }
 
   const ids = courses.map((c) => c.token)
-  const onDragEnd = ({ active, over }: DragEndEvent) => {
-    if (!over || active.id === over.id) {
-      return
-    }
-    onMove(ids.indexOf(String(active.id)), ids.indexOf(String(over.id)))
-  }
 
   const Item = view === "grid" ? CourseCard : CourseListRow
   return (
-    <section className={styles.section}>
-      {title && <h3 className={styles.sectionTitle}>{title}</h3>}
-      <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
-        <SortableContext items={ids} strategy={view === "grid" ? rectSortingStrategy : verticalListSortingStrategy}>
-          <div className={view === "grid" ? styles.grid : styles.list}>
-            {courses.map((c) => (
-              <SortableItem key={c.token} id={c.token} disabled={dragDisabled}>
-                {(handle) => <Item course={c} handle={handle} />}
-              </SortableItem>
-            ))}
-          </div>
-        </SortableContext>
-      </DndContext>
+    <section
+      ref={setNodeRef}
+      className={styles.section}
+      aria-label={title}
+      data-over={Boolean(active && (over?.id === id || ids.includes(String(over?.id))))}
+    >
+      <h3 className={styles.sectionTitle}>{title}</h3>
+      <SortableContext id={id} items={ids} strategy={() => null}>
+        <div className={view === "grid" ? styles.grid : styles.list}>
+          {courses.map((c) => (
+            <SortableItem
+              key={c.token}
+              id={c.token}
+              disabled={dragDisabled}
+              edge={hint?.token === c.token ? hint.edge : undefined}
+              view={view}
+            >
+              {(handle) => <Item course={c} handle={handle} />}
+            </SortableItem>
+          ))}
+        </div>
+        {!courses.length && (
+          <div className={styles.dropTarget}>Drag a course here to {id === "pinned" ? "pin" : "unpin"} it</div>
+        )}
+      </SortableContext>
     </section>
   )
 }

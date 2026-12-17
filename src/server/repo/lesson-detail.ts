@@ -12,17 +12,17 @@ export const getLessonDetail = async (token: string, user: AuthUser | null): Pro
     return null
   }
 
-  const [course, siblings, practice, quiz, notes] = await Promise.all([
-    findCourseById(lesson.courseId),
+  const course = await findCourseById(lesson.courseId)
+  // Authorize before fetching any lesson material; deletion can race the first lookup.
+  if (!course || (!isOwner(user) && !course.demo)) {
+    return null
+  }
+  const [siblings, practice, quiz, notes] = await Promise.all([
     lessonsOfCourse(lesson.courseId),
     practiceOf(lesson.id),
     quizOf(lesson.id),
     notesOf(lesson.id),
   ])
-  // Visitors only get lessons of demo courses, with none of the owner's progress.
-  if (!isOwner(user) && !course?.demo) {
-    return null
-  }
   const idx = siblings.findIndex((l) => l.id === lesson.id)
 
   return {
@@ -31,7 +31,7 @@ export const getLessonDetail = async (token: string, user: AuthUser | null): Pro
     startSec: lesson.startSec,
     endSec: lesson.endSec,
     summary: lesson.summary,
-    course: { token: course!.token, title: course!.title, channel: course!.channel, line: course!.line },
+    course: { token: course.token, title: course.title, channel: course.channel, line: course.line },
     prevToken: siblings[idx - 1]?.token ?? null,
     nextToken: siblings[idx + 1]?.token ?? null,
     practice,

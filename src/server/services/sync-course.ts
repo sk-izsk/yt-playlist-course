@@ -1,8 +1,6 @@
-import { eq } from "drizzle-orm"
-import { db, schema } from "../db/client"
 import { findCourse } from "../repo/courses"
 import { addEvent } from "../repo/events"
-import { insertLessons, lessonsOfCourse, maxPosition } from "../repo/lessons"
+import { appendPlaylistLessons } from "../repo/sync-course"
 import { toLessonRow } from "../repo/mappers"
 import { fetchPlaylist } from "../youtube/fetch-course"
 import { draftsFromPlaylist } from "./build-lessons"
@@ -24,17 +22,7 @@ export const syncCourse = async (token: string): Promise<SyncResult & { transcri
   }
 
   const remote = await fetchPlaylist(course.youtubeId)
-  const known = new Set((await lessonsOfCourse(course.id)).map((l) => l.videoId))
-  const fresh = remote.videos.filter((v) => !known.has(v.videoId))
-
-  const inserted = await insertLessons(course, draftsFromPlaylist(fresh), {
-    afterPosition: await maxPosition(course.id),
-    isNew: true,
-  })
-  await db
-    .update(schema.courses)
-    .set({ lastSyncedAt: Date.now(), availableUpdates: 0 })
-    .where(eq(schema.courses.id, course.id))
+  const inserted = await appendPlaylistLessons(course.id, draftsFromPlaylist(remote.videos))
   if (inserted.length) {
     await addEvent({
       kind: "success",

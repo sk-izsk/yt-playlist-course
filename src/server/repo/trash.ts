@@ -1,17 +1,21 @@
 import { and, desc, eq, isNotNull, lt } from "drizzle-orm"
-import { db, schema } from "../db/client"
+import { currentSource, db, schema } from "../db/client"
+import { HttpError } from "../http-error"
 
 const { courses } = schema
 export const TRASH_DAYS = 7
 const TRASH_MS = TRASH_DAYS * 24 * 60 * 60 * 1000
 
 /** Hard-deletes courses that sat in the trash longer than 7 days (lessons, notes, quiz cascade). */
-export const purgeTrash = (now = Date.now()) =>
-  db.delete(courses).where(and(isNotNull(courses.deletedAt), lt(courses.deletedAt, now - TRASH_MS)))
+export const purgeTrash = (now = Date.now()) => {
+  if (currentSource() !== "live") {
+    throw new HttpError(403, "Maintenance requires the live database")
+  }
+  return db.delete(courses).where(and(isNotNull(courses.deletedAt), lt(courses.deletedAt, now - TRASH_MS)))
+}
 
-/** What's in the trash, newest first; expired entries are purged on the way. */
+/** Browsing never purges: only live maintenance removes expired courses. */
 export const listTrash = async () => {
-  await purgeTrash()
   const rows = await db
     .select({ token: courses.token, title: courses.title, channel: courses.channel, deletedAt: courses.deletedAt })
     .from(courses)

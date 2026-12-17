@@ -3,6 +3,8 @@ import { App } from "antd"
 import { useEffect } from "react"
 import { api } from "../api"
 import { qk } from "../query-keys"
+import { useSession } from "./useSession"
+import { useDbSource } from "./useDbSource"
 
 // Once per page load — survives StrictMode's double effect and client-side navigation.
 let started = false
@@ -11,9 +13,11 @@ let started = false
 export const useAutoSync = () => {
   const qc = useQueryClient()
   const { notification } = App.useApp()
+  const { canEdit } = useSession()
+  const { source, loading } = useDbSource()
 
   useEffect(() => {
-    if (started) {
+    if (started || !canEdit || loading || source !== "live") {
       return
     }
     started = true
@@ -33,5 +37,5 @@ export const useAutoSync = () => {
         })
       })
       .catch((err) => console.warn("[auto-sync]", err)) // offline / YouTube hiccup — not worth a toast
-  }, [qc, notification])
+  }, [qc, notification, canEdit, source, loading])
 }

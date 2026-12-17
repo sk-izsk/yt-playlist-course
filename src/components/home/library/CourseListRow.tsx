@@ -22,7 +22,7 @@ export const CourseListRow = ({ course: c, handle }: { course: CourseSummary; ha
   return (
     <div className={styles.row} data-selected={selected} style={routeStyle(c.line)}>
       {selecting ? <SelectMark token={c.token} /> : <DragHandle handle={handle} />}
-      <Link href={`/courses/${c.token}`} className={styles.rowLink} onClick={onClick}>
+      <Link href={`/courses/${c.token}`} className={styles.rowLink} onClick={onClick} draggable={false}>
         <LineBadge title={c.title} />
         <div className={styles.rowBody}>
           <span className={styles.rowTitle}>

@@ -7,7 +7,12 @@ import { shuffleQuiz } from "@/shared/shuffle-quiz"
 import { QuizQuestion } from "./QuizQuestion"
 import styles from "./lesson.module.css"
 
-export const QuizPanel = ({ items, seek }: { items: QuizItem[]; seek: (sec: number) => void }) => {
+type Props = { items: QuizItem[]; seek: (sec: number) => void }
+
+// Identical content survives refetches; a changed revision starts a new attempt before painting.
+export const QuizPanel = (props: Props) => <QuizAttempt key={JSON.stringify(props.items)} {...props} />
+
+const QuizAttempt = ({ items, seek }: Props) => {
   // question index → chosen option
   const [answers, setAnswers] = useState<Record<number, number>>({})
   const [questions, setQuestions] = useState(() => shuffleQuiz(items, []))

@@ -30,10 +30,13 @@ export const backupPool = backupUrl
       max: 3,
       connectionTimeoutMillis: 5000,
       query_timeout: 5000,
+      // Enforce read-only even if a future read handler accidentally calls a write helper.
+      options: "-c default_transaction_read_only=on",
     }))
   : undefined
 
 const liveDb = drizzle(pool, { schema })
+export type DbExecutor = Pick<typeof liveDb, "select" | "insert" | "update" | "delete" | "execute">
 const backupDb = backupPool ? drizzle(backupPool, { schema }) : undefined
 
 export type DbSource = "live" | "backup"

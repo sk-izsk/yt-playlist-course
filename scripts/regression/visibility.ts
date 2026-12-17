@@ -1,0 +1,65 @@
+import assert from "node:assert/strict"
+import { db, pool, withSource, schema } from "@/server/db/client"
+import { OWNER, listCourses } from "@/server/repo/courses"
+import { getLessonDetail } from "@/server/repo/lesson-detail"
+import { lessonContext } from "@/server/services/agent-context"
+import { listTrash, purgeTrash } from "@/server/repo/trash"
+import { listEvents } from "@/server/repo/events"
+import { saveTranscript, getTranscript } from "@/server/repo/lesson-content"
+import { persistImport } from "@/server/repo/import-course"
+import { lessonsOfCourse } from "@/server/repo/lessons"
+import { meta } from "./courses"
+
+export const checkVisibility = async () => {
+  const { course } = await persistImport(meta("visibility"))
+  const [lesson] = await lessonsOfCourse(course.id)
+  const demo = { id: 0, sid: "", role: "demo" as const }
+  assert.equal(await lessonContext(lesson.token, null), null)
+  assert.equal(await lessonContext(lesson.token, demo), null)
+  assert(await lessonContext(lesson.token, OWNER))
+  await pool.query("update courses set demo=true where id=$1", [course.id])
+  assert(await lessonContext(lesson.token, null))
+  assert(await lessonContext(lesson.token, demo))
+
+  await saveTranscript(lesson.id, "ok", { lang: "en", segments: [[1, "usable"]] })
+  assert(await getTranscript(lesson.id))
+  await saveTranscript(lesson.id, "ok", { lang: "en", segments: [] })
+  assert.equal(await getTranscript(lesson.id), undefined)
+  assert.equal((await lessonsOfCourse(course.id))[0].transcriptStatus, "none")
+
+  const original = pool.query
+  let armed = true
+  pool.query = new Proxy(original, {
+    apply: async (target, thisArg, args) => {
+      const result = await Reflect.apply(target, thisArg, args)
+      const text = typeof args[0] === "string" ? args[0] : args[0]?.text
+      if (armed && text?.includes('from "lessons"') && text.includes('"lessons"."token"')) {
+        armed = false
+        await Reflect.apply(original, pool, ["update courses set deleted_at=1 where id=$1", [course.id]])
+      }
+      return result
+    },
+  })
+  try {
+    assert.equal(
+      await getLessonDetail(lesson.token, OWNER),
+      null,
+      "Course disappearing after lesson lookup returns missing",
+    )
+    assert.equal(armed, false, "Deletion race was actually exercised")
+  } finally {
+    pool.query = original
+  }
+  await withSource("backup", async () => {
+    await Promise.all([listCourses(OWNER), getLessonDetail(lesson.token, OWNER), listEvents(), listTrash()])
+    await assert.rejects(
+      db.insert(schema.events).values({ kind: "info", title: "forbidden" }),
+      (err: unknown) => err instanceof Error && (err.cause as { code?: string })?.code === "25006",
+    )
+    assert.throws(() => purgeTrash(), /live database/)
+  })
+  assert.equal((await pool.query("select id from courses where id=$1", [course.id])).rowCount, 1)
+  await purgeTrash()
+  assert.equal((await pool.query("select id from courses where id=$1", [course.id])).rowCount, 0)
+  console.log("private/demo/owner context, missing-course race, empty transcripts and read-only backup browsing ok")
+}

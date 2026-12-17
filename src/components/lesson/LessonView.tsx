@@ -7,6 +7,8 @@ import { useToggleComplete } from "@/client/hooks/useLesson"
 import { usePlayerShortcuts } from "@/client/hooks/usePlayerShortcuts"
 import { useYouTubePlayer } from "@/client/hooks/useYouTubePlayer"
 import { usePrefs } from "@/client/store/prefs"
+import { useSession } from "@/client/hooks/useSession"
+import { useDbSource } from "@/client/hooks/useDbSource"
 import { routeStyle } from "@/shared/lines"
 import type { LessonDetail } from "@/shared/types"
 import { Crumbs } from "../common/Crumbs"
@@ -20,7 +22,9 @@ export const LessonView = ({ lesson }: { lesson: LessonDetail }) => {
   const { message } = App.useApp()
   const router = useRouter()
   const { speed, setSpeed, autoNext, theater, toggleTheater } = usePrefs()
-  const { mutate } = toggle
+  const { mutateAsync } = toggle
+  const { canEdit } = useSession()
+  const { source } = useDbSource()
   // Leaving the lesson page resets theater, so the next course opens in the default view.
   // Moving lesson to lesson keeps this component mounted, so auto-next stays enlarged.
   useEffect(
@@ -32,17 +36,19 @@ export const LessonView = ({ lesson }: { lesson: LessonDetail }) => {
   const nextHref = lesson.nextToken ? `/lessons/${lesson.nextToken}` : null
 
   // Finishing the video marks the lesson done, and with auto-next on, moves you along.
-  const onEnded = useCallback(() => {
-    if (!lesson.completed) {
-      mutate(true)
+  const onEnded = useCallback(async () => {
+    if (canEdit && source === "live" && !lesson.completed) {
+      try {
+        await mutateAsync(true)
+        message.success(autoNext && nextHref ? "Lesson complete. Up next…" : "Lesson complete")
+      } catch {
+        // The mutation's error toast explains a failed save; playback can still advance.
+      }
     }
     if (autoNext && nextHref) {
-      message.success("Lesson complete. Up next…")
       router.push(nextHref)
-    } else if (!lesson.completed) {
-      message.success("Lesson complete")
     }
-  }, [lesson.completed, mutate, message, autoNext, nextHref, router])
+  }, [canEdit, source, lesson.completed, mutateAsync, message, autoNext, nextHref, router])
 
   const { ref, seek, currentTime, togglePlay, skip } = useYouTubePlayer({
     videoId: lesson.videoId,

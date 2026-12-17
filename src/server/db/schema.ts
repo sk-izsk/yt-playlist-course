@@ -1,4 +1,5 @@
-import { bigint, boolean, index, integer, jsonb, pgTable, primaryKey, text } from "drizzle-orm/pg-core"
+import { bigint, boolean, index, integer, jsonb, pgTable, primaryKey, text, uniqueIndex } from "drizzle-orm/pg-core"
+import { sql } from "drizzle-orm"
 
 const now = () => Date.now()
 // Epoch milliseconds, as in the SQLite era, so DTOs and the client stay unchanged. JS numbers hold them exactly.
@@ -66,7 +67,10 @@ export const lessons = pgTable(
     completedAt: ms("completed_at"),
     createdAt: ms("created_at").notNull().$defaultFn(now),
   },
-  (t) => [index("lessons_course_idx").on(t.courseId, t.position)],
+  (t) => [
+    index("lessons_course_idx").on(t.courseId, t.position),
+    uniqueIndex("lessons_video_chapter_unique").on(t.courseId, t.videoId, sql`coalesce(${t.startSec}, -1)`),
+  ],
 )
 
 export const transcripts = pgTable("transcripts", {

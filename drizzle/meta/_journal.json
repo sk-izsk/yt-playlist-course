@@ -43,6 +43,13 @@
       "when": 1794856832658,
       "tag": "0005_lonely_toad",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797517094746,
+      "tag": "0006_plain_ozymandias",
+      "breakpoints": true
     }
   ]
 }

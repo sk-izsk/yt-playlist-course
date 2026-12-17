@@ -139,7 +139,8 @@ Desktop and Codex all get the same guarded access.
 - **Read-only local view:** the db handle is a proxy that picks Neon or the mirror *per request* (AsyncLocalStorage +
   a cookie), so the whole app can browse the backup without passing a connection around; auth, the agent API and
   every write always use Neon.
-- Nightly `pg_dump` in GitHub Actions (14-day artifacts) for an off-site copy; soft delete with a 7-day trash.
+- Nightly encrypted `pg_dump` in GitHub Actions (14-day artifacts) for an off-site copy; soft delete with a 7-day trash.
+  See [backup setup and restore instructions](docs/backups.md). Local backups require Python 3 and PostgreSQL tools.
 
 ### 7. Small things that bite
 - Vercel's import screen pre-fills env vars from `.env.example`; a placeholder `DATABASE_URL` made every query fail
@@ -237,7 +238,7 @@ browser on the loading screen.
 | Want | Do |
 |---|---|
 | Local read-only mirror + dated dumps | `createdb tubewise_mirror` (e.g. Homebrew Postgres), set `LOCAL_DATABASE_URL` in `.env.local`, then `make db-backup` or `make backup-install` (every 15 min) |
-| Nightly off-site backups | add repository secret `NEON_DATABASE_URL` (Neon **direct** URL, no `-pooler`); `.github/workflows/backup.yml` runs daily |
+| Nightly off-site backups | add repository secrets `NEON_DATABASE_URL` (Neon **direct** URL) and `BACKUP_RECIPIENT` (public age recipient); keep the private identity offline; see [setup](docs/backups.md) |
 | AI tutor | set `ANTHROPIC_API_KEY` (locally and/or in Vercel); caps via `TUTOR_DAILY_CAP_OWNER` / `TUTOR_DAILY_CAP_PUBLIC` |
 
 If the local mirror is offline, use **Settings → Data source → Start local database**, then **Back up now**.
@@ -251,6 +252,7 @@ to `LOCAL_DATABASE_URL`; it does not create a missing database or restore data u
 |---|---|
 | `make dev` / `make build` | dev server / production build |
 | `make check` | typecheck + lint + self-tests |
+| `make regression` | disposable Postgres, concurrency, privacy, encryption and restore tests (requires Python 3 and age) |
 | `make db-generate` / `make db-migrate` | new migration from `schema.ts` / apply migrations |
 | `make user NAME=…` | create a login or reset its password |
 | `make list`, `make pending ID=…`, `make show ID=…`, `make report ID=…` | agent CLI views |
