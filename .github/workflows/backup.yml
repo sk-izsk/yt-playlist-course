@@ -1,6 +1,5 @@
 # Nightly off-site copy of the Neon database (Neon's free tier keeps only a 6 h restore window).
-# Needs one repository secret: NEON_DATABASE_URL (the direct URL, host without "-pooler").
-# Dumps are kept as workflow artifacts for 14 days: Actions → this workflow → a run → Artifacts.
+# Needs NEON_DATABASE_URL and BACKUP_RECIPIENT (public age recipient); private key stays offline.
 name: Nightly DB backup
 
 on:
@@ -17,18 +16,25 @@ jobs:
     container: postgres:18 # same major as Neon, so pg_dump matches the server
     steps:
       # The postgres image has no CA bundle, so verify-full can't check Neon's certificate without this.
-      - name: Install CA certificates
-        run: apt-get update -qq && apt-get install -y -qq ca-certificates >/dev/null
+      - name: Install backup tools
+        run: apt-get update -qq && apt-get install -y -qq ca-certificates age git >/dev/null
+      - uses: actions/checkout@v4
       - name: pg_dump
         env:
           DATABASE_URL: ${{ secrets.NEON_DATABASE_URL }}
           PGSSLROOTCERT: system # verify-full against the OS trust store
+          BACKUP_RECIPIENT: ${{ secrets.BACKUP_RECIPIENT }}
         run: |
           test -n "$DATABASE_URL" || { echo "Add the NEON_DATABASE_URL secret first"; exit 1; }
-          pg_dump --format=custom --no-owner --no-privileges --dbname="$DATABASE_URL" --file="tubewise-$(date +%F).dump"
-          ls -lh tubewise-*.dump
+          test -n "$BACKUP_RECIPIENT" || { echo "Add the public BACKUP_RECIPIENT secret first"; exit 1; }
+          umask 077
+          work="$(mktemp -d)"
+          trap 'rm -rf "$work"' EXIT
+          pg_dump --format=custom --no-owner --no-privileges --dbname="$DATABASE_URL" --file="$work/db.dump"
+          bash scripts/backup-encrypt.sh "$work/db.dump" "tubewise-$(date +%F).dump.age"
       - uses: actions/upload-artifact@v4
         with:
           name: tubewise-db-${{ github.run_id }}
-          path: tubewise-*.dump
+          path: tubewise-*.dump.age
+          if-no-files-found: error
           retention-days: 14

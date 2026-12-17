@@ -11,5 +11,8 @@ export const GET = async (req: Request, ctx: RouteContext<"/api/agent/lessons/[t
   const { token } = await ctx.params
   const asked = new URL(req.url).searchParams.get("mode") as TranscriptMode | null
   const mode = asked && MODES.includes(asked) ? asked : "compact"
-  return handleAgent(req, async () => (await lessonContext(token, mode)) ?? Promise.reject(notFound("Lesson")))
+  return handleAgent(
+    req,
+    async (user) => (await lessonContext(token, user, mode)) ?? Promise.reject(notFound("Lesson")),
+  )
 }

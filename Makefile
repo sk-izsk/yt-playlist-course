@@ -2,7 +2,7 @@
 # Package manager is bun; Next and the agent CLI run on Node.
 
 .DEFAULT_GOAL := help
-.PHONY: help install dev build start stop lint fmt fmt-check typecheck selfcheck check clean \
+.PHONY: help install dev build start stop lint fmt fmt-check typecheck selfcheck check regression clean \
         list pending show add sync fill report transcripts demo db-generate db-migrate db-copy db-studio user mcp-add db-backup backup-install backup-uninstall
 
 PORT ?= 3000
@@ -46,6 +46,9 @@ selfcheck: ## Run the small *.check.ts self-tests
 	@for f in $$(find src -name '*.check.ts'); do bunx tsx $$f || exit 1; done
 
 check: typecheck lint fmt-check selfcheck ## Everything an agent should run before saying "done"
+
+regression: ## Isolated Postgres + backup regression tests (requires Postgres, Python 3 and age)
+	bash scripts/check-regressions.sh
 
 clean: ## Remove build caches (keeps your data)
 	rm -rf .next tsconfig.tsbuildinfo

@@ -1,5 +1,5 @@
 import { and, asc, eq, isNull, max } from "drizzle-orm"
-import { db, first, schema } from "../db/client"
+import { db, first, schema, type DbExecutor } from "../db/client"
 import { newId } from "../tokens"
 import { live, liveLesson } from "./courses"
 
@@ -23,12 +23,12 @@ export const findLesson = (token: string) =>
       .limit(1),
   )
 
-export const lessonsOfCourse = (courseId: number) =>
-  db.select().from(lessons).where(eq(lessons.courseId, courseId)).orderBy(asc(lessons.position))
+export const lessonsOfCourse = (courseId: number, executor: DbExecutor = db) =>
+  executor.select().from(lessons).where(eq(lessons.courseId, courseId)).orderBy(asc(lessons.position))
 
-export const maxPosition = async (courseId: number): Promise<number> => {
+export const maxPosition = async (courseId: number, executor: DbExecutor = db): Promise<number> => {
   const row = await first(
-    db
+    executor
       .select({ m: max(lessons.position) })
       .from(lessons)
       .where(eq(lessons.courseId, courseId)),
@@ -41,12 +41,13 @@ export const insertLessons = async (
   course: { id: number },
   drafts: LessonDraft[],
   opts: { afterPosition?: number; isNew?: boolean } = {},
+  executor: DbExecutor = db,
 ) => {
   const start = opts.afterPosition ?? 0
   if (!drafts.length) {
     return []
   }
-  return db
+  return executor
     .insert(lessons)
     .values(
       drafts.map((d, i) => ({

@@ -1,4 +1,5 @@
 import ky, { HTTPError, type AfterResponseHook } from "ky"
+import type { CourseDrop } from "./lib/course-drop"
 import type {
   AgentToken,
   BackupStatus,
@@ -97,6 +98,7 @@ export const api = {
   deleteCourse: (token: string) => http.delete(`courses/${token}`).json(),
   setPinned: (token: string, pinned: boolean) => http.patch(`courses/${token}`, { json: { pinned } }).json(),
   reorderCourses: (tokens: string[]) => http.put("courses/order", { json: { tokens } }).json(),
+  moveCourse: (move: CourseDrop) => http.put("courses/order", { json: move }).json(),
   syncCourse: (token: string) => http.post(`courses/${token}/sync`).json<SyncResult>(),
   syncStale: () => http.post("sync").json<{ token: string; title: string; available: number }[]>(),
   checkCourse: (token: string) => http.post(`courses/${token}/check`).json<{ available: number }>(),

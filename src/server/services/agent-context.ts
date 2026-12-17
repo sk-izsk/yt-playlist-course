@@ -1,4 +1,5 @@
-import { findCourse, OWNER } from "../repo/courses"
+import { findCourse } from "../repo/courses"
+import type { AuthUser } from "../auth/tokens"
 import { getTranscript, practiceOf, quizOf } from "../repo/lesson-content"
 import { getLessonDetail } from "../repo/lesson-detail"
 import { findLesson, lessonsOfCourse } from "../repo/lessons"
@@ -6,12 +7,19 @@ import { compactTranscript } from "@/shared/transcript-compact"
 import { HEAD_SEC, targetChars, type LessonContext, type ReportData, type TranscriptMode } from "@/shared/agent-format"
 
 /** Everything an agent needs to write one lesson's notes (the CLI `show` and the agent API both use it). */
-export const lessonContext = async (token: string, mode: TranscriptMode = "compact"): Promise<LessonContext | null> => {
-  const lesson = await getLessonDetail(token, OWNER)
+export const lessonContext = async (
+  token: string,
+  user: AuthUser | null,
+  mode: TranscriptMode = "compact",
+): Promise<LessonContext | null> => {
+  const lesson = await getLessonDetail(token, user)
   if (!lesson) {
     return null
   }
-  const record = (await findLesson(token))!
+  const record = await findLesson(token)
+  if (!record) {
+    return null
+  }
   const t = await getTranscript(record.id)
   const start = lesson.startSec ?? 0
   const lines = t ? (mode === "head" ? t.segments.filter(([sec]) => sec < start + HEAD_SEC) : t.segments) : []

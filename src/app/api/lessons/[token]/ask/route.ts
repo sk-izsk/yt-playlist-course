@@ -50,7 +50,7 @@ export const POST = async (req: Request, ctx: RouteContext<"/api/lessons/[token]
     if (!question?.trim()) {
       throw new HttpError(400, "Ask a question first")
     }
-    const context = await lessonContext(token, "compact")
+    const context = await lessonContext(token, user, "compact")
     if (!context) {
       throw notFound("Lesson")
     }

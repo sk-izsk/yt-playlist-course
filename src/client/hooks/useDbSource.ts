@@ -9,5 +9,5 @@ export const useDbSource = () => {
     // Full reload: every cached query belongs to the other database.
     onSuccess: () => window.location.reload(),
   })
-  return { available: q.data?.available ?? false, source: q.data?.source ?? "live", set }
+  return { available: q.data?.available ?? false, source: q.data?.source ?? "live", loading: q.isLoading, set }
 }

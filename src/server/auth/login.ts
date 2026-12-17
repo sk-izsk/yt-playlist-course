@@ -1,5 +1,5 @@
 import { hash, verify } from "@node-rs/argon2"
-import { eq } from "drizzle-orm"
+import { eq, sql } from "drizzle-orm"
 import { db, first, schema } from "../db/client"
 import { HttpError } from "../http-error"
 
@@ -28,11 +28,27 @@ export const checkLogin = async (username: string, password: string) => {
   }
 
   // A lock that has run out starts a fresh count.
-  const failures = (attempt?.lockedUntil ? 0 : (attempt?.failures ?? 0)) + 1
-  const lock = failures >= MAX_FAILURES ? now + LOCK_MS : null
-  await db
+  // Unknown names are verified just as slowly, but cannot grow an unbounded table.
+  if (!user) {
+    throw new HttpError(401, "Wrong username or password")
+  }
+  const failures = sql<number>`case
+    when ${loginAttempts.lockedUntil} is not null and ${loginAttempts.lockedUntil} <= ${now} then 1
+    else ${loginAttempts.failures} + 1 end`
+  const [result] = await db
     .insert(loginAttempts)
-    .values({ username, failures, lockedUntil: lock })
-    .onConflictDoUpdate({ target: loginAttempts.username, set: { failures, lockedUntil: lock } })
+    .values({ username, failures: 1, lockedUntil: null })
+    .onConflictDoUpdate({
+      target: loginAttempts.username,
+      set: {
+        failures,
+        lockedUntil: sql`case when ${loginAttempts.lockedUntil} > ${now} then ${loginAttempts.lockedUntil}
+          when (${failures}) >= ${MAX_FAILURES} then ${now + LOCK_MS} else null end`,
+      },
+    })
+    .returning()
+  if (result.lockedUntil && result.lockedUntil > now) {
+    throw new HttpError(429, "Too many failed logins. Try again in 15 min.")
+  }
   throw new HttpError(401, "Wrong username or password")
 }

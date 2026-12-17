@@ -2,6 +2,7 @@ import { asc, eq } from "drizzle-orm"
 import { db, first, schema } from "../db/client"
 import type { LessonContent } from "@/shared/content-schema"
 import type { Transcript } from "../youtube/transcript"
+import { normalizeTranscript } from "@/shared/transcript-status"
 
 const { lessons, transcripts, practice, quiz, notes } = schema
 
@@ -11,14 +12,16 @@ export const getTranscript = (lessonId: number) =>
 /** Stores a transcript (or just the status when there is none / it failed). */
 export const saveTranscript = (lessonId: number, status: "ok" | "none" | "error", transcript?: Transcript) =>
   db.transaction(async (tx) => {
-    await tx.update(lessons).set({ transcriptStatus: status }).where(eq(lessons.id, lessonId))
-    if (!transcript) {
+    const normalized = normalizeTranscript(status, transcript)
+    await tx.update(lessons).set({ transcriptStatus: normalized.status }).where(eq(lessons.id, lessonId))
+    if (!normalized.transcript) {
+      await tx.delete(transcripts).where(eq(transcripts.lessonId, lessonId))
       return
     }
     await tx
       .insert(transcripts)
-      .values({ lessonId, ...transcript })
-      .onConflictDoUpdate({ target: transcripts.lessonId, set: transcript })
+      .values({ lessonId, ...normalized.transcript })
+      .onConflictDoUpdate({ target: transcripts.lessonId, set: normalized.transcript })
   })
 
 /** Replaces summary, practice and quiz in one transaction — re-running an agent is idempotent. */

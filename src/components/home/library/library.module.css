@@ -28,6 +28,23 @@
   margin-top: 28px;
 }
 
+.section[data-over="true"] {
+  outline: 2px dashed var(--primary);
+  outline-offset: 8px;
+  border-radius: 12px;
+}
+
+.dropTarget {
+  display: grid;
+  place-items: center;
+  min-height: 100px;
+  padding: 20px;
+  border: 1px dashed var(--line);
+  border-radius: 16px;
+  color: var(--ink-soft);
+  font-size: 14px;
+}
+
 .sectionTitle {
   margin-bottom: 12px;
   color: var(--ink-soft);

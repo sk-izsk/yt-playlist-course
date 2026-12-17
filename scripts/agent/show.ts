@@ -12,6 +12,6 @@ export const showId = async (input: string, flags: string[] = []) => {
   console.log(
     type === "course"
       ? formatCourse((await getCourseDetail(token, OWNER))!)
-      : formatLesson((await lessonContext(token, modeFromFlags(flags)))!),
+      : formatLesson((await lessonContext(token, OWNER, modeFromFlags(flags)))!),
   )
 }
