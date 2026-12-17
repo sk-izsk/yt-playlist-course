@@ -1,7 +1,8 @@
 "use client"
 
 import { useDndContext, useDroppable } from "@dnd-kit/core"
-import { rectSortingStrategy, SortableContext, verticalListSortingStrategy } from "@dnd-kit/sortable"
+import { SortableContext } from "@dnd-kit/sortable"
+import type { DropHint } from "@/client/hooks/useLibraryDrag"
 import type { LibraryView } from "@/client/store/prefs"
 import type { CourseSummary } from "@/shared/types"
 import { CourseCard } from "./CourseCard"
@@ -16,10 +17,11 @@ interface Props {
   view: LibraryView
   dragDisabled: boolean
   showEmpty: boolean
+  hint: DropHint
 }
 
 /** Both sections share the library's drag context, including their empty drop targets. */
-export const SortableSection = ({ id, title, courses, view, dragDisabled, showEmpty }: Props) => {
+export const SortableSection = ({ id, title, courses, view, dragDisabled, showEmpty, hint }: Props) => {
   const { setNodeRef } = useDroppable({ id, disabled: dragDisabled, data: { empty: !courses.length } })
   const { over, active } = useDndContext()
   if (!courses.length && !showEmpty) {
@@ -37,14 +39,16 @@ export const SortableSection = ({ id, title, courses, view, dragDisabled, showEm
       data-over={Boolean(active && (over?.id === id || ids.includes(String(over?.id))))}
     >
       <h3 className={styles.sectionTitle}>{title}</h3>
-      <SortableContext
-        id={id}
-        items={ids}
-        strategy={view === "grid" ? rectSortingStrategy : verticalListSortingStrategy}
-      >
+      <SortableContext id={id} items={ids} strategy={() => null}>
         <div className={view === "grid" ? styles.grid : styles.list}>
           {courses.map((c) => (
-            <SortableItem key={c.token} id={c.token} disabled={dragDisabled}>
+            <SortableItem
+              key={c.token}
+              id={c.token}
+              disabled={dragDisabled}
+              edge={hint?.token === c.token ? hint.edge : undefined}
+              view={view}
+            >
               {(handle) => <Item course={c} handle={handle} />}
             </SortableItem>
           ))}

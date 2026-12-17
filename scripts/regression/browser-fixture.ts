@@ -16,9 +16,21 @@ const main = async () => {
     await db
       .insert(schema.users)
       .values({ username: "fixture-owner", passwordHash: await hashPassword("fixture-password") })
-    for (const [index, title] of ["Pinned fixture", "Unpinned fixture"].entries()) {
+    const titles = [
+      "Pinned fixture",
+      "Second pinned",
+      "Unpinned fixture",
+      "Second course",
+      "Third course",
+      "Fourth course",
+    ]
+    for (const [index, title] of titles.entries()) {
       const { course } = await persistImport({ ...meta(`fixture-${index}`), title })
-      await pool.query("update courses set pinned=$1,demo=true where id=$2", [index === 0, course.id])
+      await pool.query("update courses set pinned=$1,demo=true,sort_order=$2 where id=$3", [
+        index < 2,
+        index,
+        course.id,
+      ])
       await pool.query("update lessons set transcript_status='none' where course_id=$1", [course.id])
     }
     // A public/private pair lets browser checks distinguish visibility without real course data.
