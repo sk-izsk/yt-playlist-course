@@ -11,6 +11,7 @@ const useOptimisticCourses = <V>(
 ) => {
   const qc = useQueryClient()
   return useMutation({
+    mutationKey: qk.courseArrangement,
     mutationFn,
     onMutate: async (v: V) => {
       await qc.cancelQueries({ queryKey: qk.courses })

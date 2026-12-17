@@ -11,6 +11,7 @@ import { SectionHeading } from "../../common/SectionHeading"
 import { LibraryToolbar } from "./LibraryToolbar"
 import { SelectionBar } from "./SelectionBar"
 import { SortableLibrary } from "./SortableLibrary"
+import { LibrarySaveGate } from "./LibrarySaveGate"
 import styles from "./library.module.css"
 
 export const CourseLibrary = () => {
@@ -29,21 +30,23 @@ export const CourseLibrary = () => {
 
   return (
     <section className={`container ${styles.library}`}>
-      <SectionHeading title="Your lines" id="courses">
-        Every course is a line. Pick one up where you left off.
-      </SectionHeading>
-      {isLoading ? (
-        <Skeleton active paragraph={{ rows: 6 }} />
-      ) : !data.length ? (
-        <Empty description="No courses yet — paste a YouTube link above." />
-      ) : (
-        <>
-          <LibraryToolbar search={search} onSearch={setSearch} shown={visible.length} total={data.length} />
-          {selecting && <SelectionBar visible={visible} />}
-          {!visible.length && <Empty description={`No course matches "${query}"`} />}
-          <SortableLibrary courses={visible} view={view} disabled={dragDisabled} />
-        </>
-      )}
+      <LibrarySaveGate>
+        <SectionHeading title="Your lines" id="courses">
+          Every course is a line. Pick one up where you left off.
+        </SectionHeading>
+        {isLoading ? (
+          <Skeleton active paragraph={{ rows: 6 }} />
+        ) : !data.length ? (
+          <Empty description="No courses yet — paste a YouTube link above." />
+        ) : (
+          <>
+            <LibraryToolbar search={search} onSearch={setSearch} shown={visible.length} total={data.length} />
+            {selecting && <SelectionBar visible={visible} />}
+            {!visible.length && <Empty description={`No course matches "${query}"`} />}
+            <SortableLibrary courses={visible} view={view} disabled={dragDisabled} />
+          </>
+        )}
+      </LibrarySaveGate>
     </section>
   )
 }

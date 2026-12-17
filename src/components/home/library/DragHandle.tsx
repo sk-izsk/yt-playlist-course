@@ -15,6 +15,7 @@ export const DragHandle = ({ handle }: { handle: HandleProps | null }) => {
   return (
     <button
       type="button"
+      data-drag-handle
       disabled={handle.disabled}
       className={styles.toolBtn}
       aria-label="Drag to reorder"

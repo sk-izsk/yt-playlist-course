@@ -22,9 +22,9 @@ export const CourseCard = ({ course: c, handle }: { course: CourseSummary; handl
 
   return (
     <div className={styles.card} data-selected={selected} style={routeStyle(c.line)}>
-      <Link href={`/courses/${c.token}`} className={styles.cardLink} onClick={onClick}>
+      <Link href={`/courses/${c.token}`} className={styles.cardLink} onClick={onClick} draggable={false}>
         <div className={styles.thumb}>
-          <img src={c.thumbnail} alt="" loading="lazy" />
+          <img src={c.thumbnail} alt="" loading="lazy" draggable={false} />
           <span className={`${styles.duration} mono`}>{humanDuration(c.totalSec)}</span>
           <div className={styles.thumbBadges}>
             <UpdateChip course={c} />

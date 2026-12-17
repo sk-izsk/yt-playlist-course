@@ -56,6 +56,16 @@
   position: relative;
 }
 
+.sortableItem[data-draggable="true"] {
+  cursor: grab;
+  user-select: none;
+  touch-action: pan-y;
+}
+
+.sortableItem[data-draggable="true"] a {
+  cursor: grab;
+}
+
 .sortableItem[data-drop-edge]::after {
   content: "";
   position: absolute;

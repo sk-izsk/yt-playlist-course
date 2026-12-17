@@ -1,6 +1,6 @@
 "use client"
 
-import { DndContext, DragOverlay, KeyboardSensor, PointerSensor, useSensor, useSensors } from "@dnd-kit/core"
+import { DndContext, DragOverlay, KeyboardSensor, MouseSensor, TouchSensor, useSensor, useSensors } from "@dnd-kit/core"
 import { libraryKeyboardCoordinates } from "./library-drag"
 import { useLibraryDrag } from "@/client/hooks/useLibraryDrag"
 import { useSession } from "@/client/hooks/useSession"
@@ -29,7 +29,8 @@ export const SortableLibrary = ({
   const dragDisabled = !showTargets || drag.pending
   const { pinned, rest } = splitPinned(courses)
   const sensors = useSensors(
-    useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
+    useSensor(MouseSensor, { activationConstraint: { distance: 6 } }),
+    useSensor(TouchSensor, { activationConstraint: { delay: 250, tolerance: 8 } }),
     useSensor(KeyboardSensor, { coordinateGetter: libraryKeyboardCoordinates }),
   )
   const Preview = view === "grid" ? CourseCard : CourseListRow
