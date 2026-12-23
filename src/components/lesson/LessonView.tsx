@@ -57,7 +57,6 @@ export const LessonView = ({ lesson }: { lesson: LessonDetail }) => {
     endSec: lesson.endSec,
     speed,
     onEnded,
-    onSpeedChange: setSpeed,
   })
   const player = useMemo(() => ({ seek, currentTime }), [seek, currentTime])
 

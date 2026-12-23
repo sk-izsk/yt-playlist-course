@@ -10,8 +10,6 @@ interface Options {
   endSec?: number | null
   speed: number
   onEnded?: () => void
-  /** Speed changed from YouTube's own menu, so the app remembers it too. */
-  onSpeedChange?: (rate: number) => void
 }
 
 const useLatest = <T>(value: T) => {
@@ -22,14 +20,19 @@ const useLatest = <T>(value: T) => {
   return r
 }
 
+const applySpeed = (player: YTPlayer, rate: number) => {
+  if (player.getPlaybackRate() !== rate && player.getAvailablePlaybackRates().includes(rate)) {
+    player.setPlaybackRate(rate)
+  }
+}
+
 /** Mounts a YouTube player into `ref`: resumes where you stopped, keeps your speed, exposes controls. */
-export const useYouTubePlayer = ({ videoId, resumeKey, startSec, endSec, speed, onEnded, onSpeedChange }: Options) => {
+export const useYouTubePlayer = ({ videoId, resumeKey, startSec, endSec, speed, onEnded }: Options) => {
   const ref = useRef<HTMLDivElement>(null)
   const player = useRef<YTPlayer | null>(null)
   const ready = useRef(false)
   const endedRef = useLatest(onEnded)
   const speedRef = useLatest(speed)
-  const speedChangeRef = useLatest(onSpeedChange)
 
   useEffect(() => {
     let cancelled = false
@@ -48,17 +51,29 @@ export const useYouTubePlayer = ({ videoId, resumeKey, startSec, endSec, speed, 
         playerVars: { start, end: endSec ?? undefined, rel: 0, modestbranding: 1 },
         events: {
           onReady: () => {
-            ready.current = true
-            p.setPlaybackRate(speedRef.current)
-          },
-          onStateChange: (e: { data: number }) => {
-            if (e.data !== YT.PlayerState.ENDED) {
+            if (cancelled) {
               return
             }
-            clearPos(resumeKey)
-            endedRef.current?.()
+            ready.current = true
+            applySpeed(p, speedRef.current)
           },
-          onPlaybackRateChange: (e: { data: number }) => speedChangeRef.current?.(e.data),
+          onStateChange: (e: { data: number }) => {
+            if (cancelled) {
+              return
+            }
+            if (e.data === YT.PlayerState.PLAYING) {
+              applySpeed(p, speedRef.current)
+            } else if (e.data === YT.PlayerState.ENDED) {
+              clearPos(resumeKey)
+              endedRef.current?.()
+            }
+          },
+          onPlaybackRateChange: () => {
+            // YouTube reports automatic rate resets and menu changes through the same event.
+            if (!cancelled && ready.current && p.getPlayerState() === YT.PlayerState.PLAYING) {
+              applySpeed(p, speedRef.current)
+            }
+          },
         },
       })
       player.current = p
@@ -76,11 +91,11 @@ export const useYouTubePlayer = ({ videoId, resumeKey, startSec, endSec, speed, 
       player.current?.destroy()
       player.current = null
     }
-  }, [videoId, resumeKey, startSec, endSec, endedRef, speedRef, speedChangeRef])
+  }, [videoId, resumeKey, startSec, endSec, endedRef, speedRef])
 
   useEffect(() => {
-    if (ready.current) {
-      player.current?.setPlaybackRate(speed)
+    if (ready.current && player.current) {
+      applySpeed(player.current, speed)
     }
   }, [speed])
 
