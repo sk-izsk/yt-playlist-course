@@ -7,6 +7,8 @@ export interface YTPlayer {
   pauseVideo(): void
   getPlayerState(): number
   getCurrentTime(): number
+  getPlaybackRate(): number
+  getAvailablePlaybackRates(): number[]
   setPlaybackRate(rate: number): void
   destroy(): void
 }
