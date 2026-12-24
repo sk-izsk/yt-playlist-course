@@ -7,27 +7,12 @@ export const THEME_COOKIE = "tw_theme"
 
 // Mirrors the tokens in globals.css — antd needs real values, not var() refs, to derive its palette.
 const palette = {
-  light: {
-    paper: "#f7f9fa",
-    surface: "#ffffff",
-    ink: "#101826",
-    soft: "#4a5565",
-    primary: "#101826",
-    onPrimary: "#ffffff",
-    line: "#10182619",
-    accent: "#2563eb",
-  },
-  dark: {
-    paper: "#181818",
-    surface: "#1f1f1f",
-    ink: "#f2f4f7",
-    soft: "#a3acb9",
-    primary: "#f2f4f7",
-    onPrimary: "#181818",
-    line: "#f2f4f71f",
-    accent: "#6e9bff",
-  },
+  light: { paper: "#ffffff", surface: "#ffffff", ink: "#14152b", soft: "#565873", primary: "#2438e0", line: "#d9dae6" },
+  dark: { paper: "#181a36", surface: "#20234a", ink: "#f1f1fa", soft: "#b3b5d1", primary: "#4557f0", line: "#373a63" },
 } as const
+
+/** Same as --accent: coloured text needs a lighter blue than button fills on the dark theme. */
+const accent = { light: "#2438e0", dark: "#a9b4ff" } as const
 
 export const buildTheme = (mode: Mode): ThemeConfig => {
   const p = palette[mode]
@@ -35,37 +20,43 @@ export const buildTheme = (mode: Mode): ThemeConfig => {
     algorithm: mode === "dark" ? theme.darkAlgorithm : theme.defaultAlgorithm,
     token: {
       colorPrimary: p.primary,
-      colorLink: p.accent,
-      colorInfo: p.accent,
-      colorTextLightSolid: p.onPrimary,
+      colorLink: accent[mode],
+      colorInfo: accent[mode],
+      colorTextLightSolid: "#ffffff",
       colorBgBase: p.paper,
       colorBgLayout: p.paper,
       colorBgContainer: p.surface,
       colorBgElevated: p.surface,
       colorTextBase: p.ink,
       colorTextSecondary: p.soft,
+      colorTextDescription: p.soft,
       colorBorder: p.line,
       colorBorderSecondary: p.line,
-      borderRadius: 10,
+      borderRadius: 4,
+      borderRadiusLG: 6,
       fontFamily: "var(--font-sans), 'Helvetica Neue', Arial, sans-serif",
-      fontFamilyCode: "var(--font-mono), ui-monospace, monospace",
-      fontSize: 15,
-      controlHeight: 38,
+      fontFamilyCode: "ui-monospace, Menlo, monospace",
+      fontSize: 16,
+      controlHeight: 42,
       motionEaseOut: "cubic-bezier(0.22, 1, 0.36, 1)",
     },
     components: {
-      // Buttons are signage pills: ink fill, no glow.
       Button: {
-        borderRadius: 999,
-        borderRadiusLG: 999,
-        borderRadiusSM: 999,
         primaryShadow: "none",
         defaultShadow: "none",
+        dangerShadow: "none",
         fontWeight: 600,
+        colorPrimary: p.primary, // the dark algorithm would dull it
+        colorPrimaryHover: mode === "dark" ? "#5a6af5" : "#1a2bc0",
+        defaultHoverColor: p.ink,
+        defaultHoverBorderColor: p.soft,
       },
-      Segmented: { borderRadius: 999, borderRadiusSM: 999, itemSelectedBg: p.primary, itemSelectedColor: p.onPrimary },
-      Tabs: { itemSelectedColor: p.ink, inkBarColor: p.ink, titleFontSize: 15 },
-      Tag: { borderRadiusSM: 999 },
+      Segmented: {
+        itemSelectedBg: p.ink,
+        itemSelectedColor: p.paper,
+        trackBg: mode === "dark" ? "#22254a" : "#f1f2fb",
+      },
+      Tabs: { itemColor: p.soft, itemSelectedColor: p.ink, inkBarColor: accent[mode], titleFontSizeLG: 18 },
       Progress: { defaultColor: p.primary },
     },
   }

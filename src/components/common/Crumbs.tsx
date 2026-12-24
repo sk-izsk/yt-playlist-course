@@ -1,36 +1,28 @@
-"use client"
-
-import { ArrowLeftOutlined } from "@ant-design/icons"
-import { Breadcrumb } from "antd"
 import Link from "next/link"
-import styles from "./common.module.css"
+import { routeStyle } from "@/shared/lines"
+import styles from "./crumbs.module.css"
 
 export interface Crumb {
   label: string
   href?: string
+  /** A course's colour index: draws this crumb as the spine of its tape. */
+  line?: number
 }
 
-/** "← Courses / AI Engineer… / Lesson 3" — the arrow goes one level up, each segment is a link. */
-export const Crumbs = ({ items }: { items: Crumb[] }) => {
-  const parent = items.findLast((i) => i.href)
-  return (
-    <nav className={styles.crumbs} aria-label="Breadcrumb">
-      {parent && (
-        <Link href={parent.href!} className={styles.crumbBack} aria-label={`Back to ${parent.label}`}>
-          <ArrowLeftOutlined />
-        </Link>
-      )}
-      <Breadcrumb
-        items={items.map((i) => ({
-          title: i.href ? (
-            <Link href={i.href} className={styles.crumbLink}>
-              {i.label}
-            </Link>
-          ) : (
-            <span className={styles.crumbCurrent}>{i.label}</span>
-          ),
-        }))}
-      />
-    </nav>
-  )
-}
+/** Where you are, as tape spines standing side by side: Library, the course in its own colour, the lesson. */
+export const Crumbs = ({ items }: { items: Crumb[] }) => (
+  <nav className={styles.crumbs} aria-label="Breadcrumb">
+    <ol>
+      {items.map((c) => (
+        <li
+          key={c.label}
+          className={styles.spine}
+          data-tape={c.line !== undefined}
+          style={c.line === undefined ? undefined : routeStyle(c.line)}
+        >
+          {c.href ? <Link href={c.href}>{c.label}</Link> : <span aria-current="page">{c.label}</span>}
+        </li>
+      ))}
+    </ol>
+  </nav>
+)

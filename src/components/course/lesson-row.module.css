@@ -1,0 +1,78 @@
+/* Colours are pinned on hover too: antd's global a:hover would recolour the row. */
+.row,
+.row:hover {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 60px;
+  padding: 11px 18px;
+  border-top: 1px solid var(--line);
+  color: var(--ink);
+}
+
+.row:hover {
+  background: var(--tint);
+}
+
+.row[aria-current="page"],
+.row[aria-current="page"]:hover {
+  background: var(--signal);
+  color: var(--dark);
+}
+
+.tick {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border: 2px solid var(--ink-soft);
+  border-radius: 50%;
+  font-size: 13px;
+}
+
+.row[data-done="true"] .tick {
+  border-color: #1f9d6b;
+  background: #1f9d6b;
+  color: #fff;
+}
+
+.row[data-next="true"]:not([data-done="true"]) .tick {
+  border-color: var(--dark);
+  background: var(--signal);
+}
+
+.body {
+  min-width: 0;
+}
+
+.title {
+  display: block;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.sub {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 16px;
+  color: var(--ink-soft);
+  font-size: 15px;
+}
+
+.row[aria-current="page"] .sub {
+  color: var(--dark);
+}
+
+.sub [data-tone="warn"] {
+  color: var(--warn-fg);
+}
+
+.tag {
+  margin-left: 8px;
+  padding: 1px 7px;
+  border-radius: 3px;
+  background: var(--warn-bg);
+  color: var(--warn-fg);
+  font-size: 14px;
+}

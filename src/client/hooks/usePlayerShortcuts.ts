@@ -6,6 +6,7 @@ interface Actions {
   skip: (delta: number) => void
   speed: number
   setSpeed: (s: number) => void
+  theater: boolean
   toggleTheater: () => void
   next: (() => void) | null
 }
@@ -16,12 +17,19 @@ export const SHORTCUTS: [string, string][] = [
   ["J / L", "Back / forward 10s"],
   ["← / →", "Back / forward 5s"],
   ["< / >", "Slower / faster"],
-  ["T", "Theater mode"],
+  ["T", "Theater mode on / off"],
+  ["Esc", "Leave theater"],
   ["N", "Next lesson"],
 ]
 
+/** Typing text must never trigger a shortcut; the seek bar and speed buttons are inputs too, but take no letters. */
 const typing = (el: EventTarget | null) =>
-  el instanceof HTMLElement && (el.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(el.tagName))
+  el instanceof HTMLInputElement
+    ? !["range", "radio", "checkbox"].includes(el.type)
+    : el instanceof HTMLElement && (el.isContentEditable || ["TEXTAREA", "SELECT"].includes(el.tagName))
+
+/** Arrow keys belong to a focused radio group (speed). */
+const ownsArrows = (el: EventTarget | null) => el instanceof HTMLInputElement && el.type === "radio"
 
 const step = (speed: number, dir: 1 | -1) => {
   const i = SPEEDS.findIndex((s) => s >= speed)
@@ -40,6 +48,9 @@ export const usePlayerShortcuts = (actions: Actions) => {
       if (e.metaKey || e.ctrlKey || e.altKey || typing(e.target)) {
         return
       }
+      if (e.key.startsWith("Arrow") && ownsArrows(e.target)) {
+        return
+      }
       const a = latest.current
       const map: Record<string, () => void> = {
         k: a.togglePlay,
@@ -50,6 +61,7 @@ export const usePlayerShortcuts = (actions: Actions) => {
         "<": () => a.setSpeed(step(a.speed, -1)),
         ">": () => a.setSpeed(step(a.speed, 1)),
         t: a.toggleTheater,
+        ...(a.theater && { Escape: a.toggleTheater }),
         n: () => a.next?.(),
       }
       const run = map[e.key.length === 1 ? e.key.toLowerCase() : e.key] ?? map[e.key]

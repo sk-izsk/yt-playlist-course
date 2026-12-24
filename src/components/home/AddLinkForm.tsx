@@ -1,20 +1,19 @@
 "use client"
 
-import { LinkOutlined } from "@ant-design/icons"
 import { App, Button, Input } from "antd"
 import { useState } from "react"
 import { useBulkAdd } from "@/client/hooks/useBulkCourses"
 import { extractLinks, nonLinkLines } from "@/shared/links"
-import styles from "./home.module.css"
 import { useSession } from "@/client/hooks/useSession"
+import { Tape } from "../tape/Tape"
+import styles from "./home.module.css"
 
 const scrollToLibrary = () => document.getElementById("courses")?.scrollIntoView({ behavior: "smooth" })
 
-/** Paste one link, or switch to "Add many" and paste a whole list — every link becomes a course. */
+/** Paste one link or a whole list, one per line: every link becomes a course. The tape records while it works. */
 export const AddLinkForm = () => {
   const { canEdit } = useSession() // visitors read only
   const [text, setText] = useState("")
-  const [many, setMany] = useState(false)
   const add = useBulkAdd()
   const { message } = App.useApp()
   const links = extractLinks(text)
@@ -33,56 +32,54 @@ export const AddLinkForm = () => {
     add.mutate(links, {
       onSuccess: () => {
         setText("")
-        scrollToLibrary() // stay on this page; the new cards show their loading rings
+        scrollToLibrary() // stay on this page; the new tapes show their transcript progress
       },
     })
   }
 
-  const label = add.isPending ? "Adding…" : links.length > 1 ? `Add ${links.length} courses` : "Create course"
+  const label = add.isPending ? "Recording…" : links.length > 1 ? `Add ${links.length} courses` : "Add course"
 
   if (!canEdit) {
     return null
   }
   return (
-    <div className={styles.addCard} id="add">
-      <form
-        className={styles.addForm}
-        data-many={many}
-        onSubmit={(e) => {
-          e.preventDefault()
-          submit()
-        }}
-      >
-        {many ? (
+    <section className="container">
+      <div className={styles.addCard} id="add">
+        <Tape
+          line={3}
+          spine="New tape"
+          label={links.length > 1 ? `${links.length} courses` : ""}
+          spinning={add.isPending}
+        />
+        <form
+          className={styles.addForm}
+          onSubmit={(e) => {
+            e.preventDefault()
+            submit()
+          }}
+        >
+          <h2>Add a course</h2>
+          <p>Paste a YouTube video or playlist. To add several, put one link on each line.</p>
           <Input.TextArea
-            autoSize={{ minRows: 4, maxRows: 10 }}
-            placeholder={"Paste one YouTube link per line\nhttps://youtube.com/playlist?list=…\nhttps://youtu.be/…"}
+            autoSize={{ minRows: 3, maxRows: 10 }}
+            aria-label="YouTube links"
+            placeholder="https://youtube.com/playlist?list=…"
             value={text}
             onChange={(e) => setText(e.target.value)}
+            onKeyDown={(e) => {
+              // One link is the usual case: Enter adds it, like the single-line field did.
+              if (e.key === "Enter" && !e.shiftKey && links.length === 1 && !text.includes("\n")) {
+                e.preventDefault()
+                submit()
+              }
+            }}
             disabled={add.isPending}
-            className="mono"
           />
-        ) : (
-          <Input
-            size="large"
-            prefix={<LinkOutlined />}
-            placeholder="youtube.com/watch?v=…&list=…"
-            value={text}
-            onChange={(e) => setText(e.target.value)}
-            disabled={add.isPending}
-            className="mono"
-            allowClear
-          />
-        )}
-        <div className={styles.addActions}>
-          <Button type="link" size="small" onClick={() => setMany((m) => !m)} disabled={add.isPending}>
-            {many ? "Single link" : "Add many"}
-          </Button>
           <Button type="primary" size="large" htmlType="submit" loading={add.isPending}>
             {label}
           </Button>
-        </div>
-      </form>
-    </div>
+        </form>
+      </div>
+    </section>
   )
 }

@@ -1,0 +1,170 @@
+/* A cassette from CSS 3D faces. Sizes follow --w; the angle is --rx / --ry (useTapeTurn sets them while you drag). */
+.scene {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 440 / 300;
+  container-type: inline-size;
+  perspective: 1100px;
+}
+
+.scene::after {
+  content: "";
+  position: absolute;
+  inset: auto 16% 1%;
+  z-index: -1;
+  height: 7%;
+  border-radius: 50%;
+  background: #0009;
+  filter: blur(9px);
+  opacity: 0.35;
+}
+
+.tape {
+  --w: 86cqw;
+  --h: calc(var(--w) * 0.636);
+  --d: calc(var(--w) * 0.12);
+  --rx: -10deg;
+  --ry: -20deg;
+  --s: 1;
+  position: relative;
+  display: block;
+  width: var(--w);
+  height: var(--h);
+  transform-style: preserve-3d;
+  transform: rotateX(var(--rx)) rotateY(var(--ry)) scale3d(var(--s), var(--s), var(--s));
+  transition: transform 0.8s cubic-bezier(0.22, 1.15, 0.36, 1);
+  user-select: none;
+}
+
+.tape[data-held] {
+  transition: none;
+  cursor: grabbing;
+}
+
+.f {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  backface-visibility: hidden;
+}
+
+.f svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.front,
+.back {
+  width: var(--w);
+  height: var(--h);
+  margin: calc(var(--h) / -2) 0 0 calc(var(--w) / -2);
+}
+
+.front {
+  transform: translateZ(calc(var(--d) / 2));
+}
+
+.back {
+  transform: rotateY(180deg) translateZ(calc(var(--d) / 2));
+}
+
+.foot {
+  width: calc(var(--w) * 0.6);
+  height: calc(var(--w) * 0.1227);
+  margin: calc(var(--h) * 0.29) 0 0 calc(var(--w) * -0.3);
+  transform: translateZ(calc(var(--d) / 2 + var(--w) * 0.014));
+}
+
+.footBack {
+  transform: rotateY(180deg) translateZ(calc(var(--d) / 2 + var(--w) * 0.014));
+}
+
+.edge {
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  width: calc(var(--w) - 4px);
+  height: var(--d);
+  margin: calc(var(--d) / -2) 0 0 calc(var(--w) / -2 + 2px);
+  padding: 0 5%;
+  background: var(--route);
+  color: var(--dark);
+  font-size: calc(var(--w) * 0.05);
+  line-height: 1.1;
+}
+
+.edge b {
+  overflow: hidden;
+  font:
+    400 1em/1.1 var(--font-hand),
+    cursive;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.edge i {
+  flex: none;
+  margin-left: auto;
+  font:
+    600 0.86em var(--font-display),
+    sans-serif;
+}
+
+.top {
+  transform: rotateX(90deg) translateZ(calc(var(--h) / 2));
+}
+
+.bottom {
+  transform: rotateX(-90deg) translateZ(calc(var(--h) / 2));
+  filter: brightness(0.6);
+}
+
+.end {
+  width: var(--d);
+  height: calc(var(--h) - 4px);
+  margin: calc(var(--h) / -2 + 2px) 0 0 calc(var(--d) / -2);
+  background: linear-gradient(90deg, #0002 48%, #0005 48% 52%, #0002 52%), var(--route);
+  filter: brightness(0.82);
+}
+
+.left {
+  transform: rotateY(-90deg) translateZ(calc(var(--w) / 2));
+}
+
+.right {
+  transform: rotateY(90deg) translateZ(calc(var(--w) / 2));
+}
+
+.hand {
+  fill: #1c2bb8;
+  font-family: var(--font-hand), cursive;
+}
+
+.print {
+  font-family: var(--font-display), sans-serif;
+  font-weight: 700;
+}
+
+/* ---------- moving reels ---------- */
+.hub {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.spin .hub,
+.scene:hover .hub {
+  animation: spin 2.4s linear infinite;
+}
+
+.rewind .hub {
+  animation: spin 0.22s linear infinite reverse;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(1turn);
+  }
+}

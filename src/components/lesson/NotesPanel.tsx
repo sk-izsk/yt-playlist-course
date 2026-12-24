@@ -3,6 +3,7 @@
 import { DeleteOutlined } from "@ant-design/icons"
 import { Button } from "antd"
 import { useNoteMutations } from "@/client/hooks/useNotes"
+import { useSession } from "@/client/hooks/useSession"
 import type { PlayerControls } from "@/client/hooks/useYouTubePlayer"
 import { clock } from "@/shared/format"
 import type { LessonDetail } from "@/shared/types"
@@ -11,8 +12,6 @@ import { NoteEditor } from "./NoteEditor"
 import styles from "./lesson.module.css"
 
 /** Notes pinned to the moment you wrote them; click a time to jump back there. */
-import { useSession } from "@/client/hooks/useSession"
-
 export const NotesPanel = ({ lesson, player }: { lesson: LessonDetail; player: PlayerControls }) => {
   const { add, remove } = useNoteMutations(lesson.token)
   const { canEdit } = useSession() // visitors can read notes, not write them
@@ -27,7 +26,7 @@ export const NotesPanel = ({ lesson, player }: { lesson: LessonDetail; player: P
       {lesson.notes.map((n) => (
         <div key={n.id} className={styles.note}>
           <button type="button" className={`${styles.stamp} mono`} onClick={() => player.seek(n.atSec)}>
-            ▶ {clock(n.atSec)}
+            {clock(n.atSec)}
           </button>
           <div className={styles.noteBody}>
             <MarkdownView compact onSeek={player.seek}>

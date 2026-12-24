@@ -7,7 +7,7 @@ const ORDER: Difficulty[] = ["easy", "medium", "hard"]
 
 export const PracticePanel = ({ items }: { items: PracticeItem[] }) => {
   if (!items.length) {
-    return <Empty description="No practice yet — it's written together with the notes." />
+    return <Empty description="No practice yet. Your agent writes it together with the notes." />
   }
 
   return (

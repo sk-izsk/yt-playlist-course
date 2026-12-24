@@ -9,7 +9,16 @@ interface Options {
   startSec?: number | null
   endSec?: number | null
   speed: number
+  /** Start right away: the previous lesson ended with auto-next on. */
+  autoplay?: boolean
   onEnded?: () => void
+}
+
+export interface PlayerClock {
+  /** Seconds from the start of this lesson (a chapter lesson starts inside its video). */
+  time: number
+  total: number
+  playing: boolean
 }
 
 const useLatest = <T>(value: T) => {
@@ -27,12 +36,13 @@ const applySpeed = (player: YTPlayer, rate: number) => {
 }
 
 /** Mounts a YouTube player into `ref`: resumes where you stopped, keeps your speed, exposes controls. */
-export const useYouTubePlayer = ({ videoId, resumeKey, startSec, endSec, speed, onEnded }: Options) => {
+export const useYouTubePlayer = ({ videoId, resumeKey, startSec, endSec, speed, autoplay, onEnded }: Options) => {
   const ref = useRef<HTMLDivElement>(null)
   const player = useRef<YTPlayer | null>(null)
   const ready = useRef(false)
   const endedRef = useLatest(onEnded)
   const speedRef = useLatest(speed)
+  const autoplayRef = useLatest(autoplay)
 
   useEffect(() => {
     let cancelled = false
@@ -48,7 +58,7 @@ export const useYouTubePlayer = ({ videoId, resumeKey, startSec, endSec, speed, 
         videoId,
         width: "100%",
         height: "100%",
-        playerVars: { start, end: endSec ?? undefined, rel: 0, modestbranding: 1 },
+        playerVars: { start, end: endSec ?? undefined, rel: 0, autoplay: autoplayRef.current ? 1 : 0 },
         events: {
           onReady: () => {
             if (cancelled) {
@@ -91,7 +101,7 @@ export const useYouTubePlayer = ({ videoId, resumeKey, startSec, endSec, speed, 
       player.current?.destroy()
       player.current = null
     }
-  }, [videoId, resumeKey, startSec, endSec, endedRef, speedRef])
+  }, [videoId, resumeKey, startSec, endSec, endedRef, speedRef, autoplayRef])
 
   useEffect(() => {
     if (ready.current && player.current) {
@@ -119,14 +129,41 @@ export const useYouTubePlayer = ({ videoId, resumeKey, startSec, endSec, speed, 
     }
   }, [])
 
-  const skip = useCallback((delta: number) => {
-    const p = player.current
-    if (ready.current && p) {
-      p.seekTo(Math.max(0, p.getCurrentTime() + delta), true)
-    }
-  }, [])
+  /** Moves within the lesson without starting it or scrolling the page (seek bar, ±10 s). */
+  const jump = useCallback(
+    (time: number) => {
+      const p = player.current
+      if (ready.current && p) {
+        p.seekTo((startSec ?? 0) + Math.max(0, time), true)
+      }
+    },
+    [startSec],
+  )
 
-  return { ref, seek, currentTime, togglePlay, skip }
+  const clock = useCallback((): PlayerClock | null => {
+    const p = player.current
+    if (!ready.current || !p) {
+      return null
+    }
+    const start = startSec ?? 0
+    return {
+      time: Math.max(0, p.getCurrentTime() - start),
+      total: (endSec ?? p.getDuration()) - start,
+      playing: p.getPlayerState() === 1,
+    }
+  }, [startSec, endSec])
+
+  const skip = useCallback(
+    (delta: number) => {
+      const now = clock()
+      if (now) {
+        jump(now.time + delta)
+      }
+    },
+    [clock, jump],
+  )
+
+  return { ref, seek, currentTime, togglePlay, skip, jump, clock }
 }
 
 export type PlayerControls = Pick<ReturnType<typeof useYouTubePlayer>, "seek" | "currentTime">

@@ -9,13 +9,14 @@ const link = { color: "var(--ink)", fontWeight: 500 } as const
 
 export const Footer = () => (
   <footer
+    data-chrome
     style={{
       alignItems: "center",
       borderTop: "1px solid var(--line)",
       color: "var(--ink-soft)",
       display: "flex",
       flexWrap: "wrap",
-      fontSize: 13,
+      fontSize: 15,
       gap: 8,
       justifyContent: "center",
       padding: "20px 16px",

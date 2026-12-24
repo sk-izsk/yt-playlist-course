@@ -10,15 +10,25 @@ import { PracticePanel } from "./PracticePanel"
 import { QuizPanel } from "./QuizPanel"
 import { SummaryPanel } from "./SummaryPanel"
 
-const count = (label: string, n: number) => (n ? `${label} · ${n}` : label)
+export type LessonTab = "summary" | "practice" | "quiz" | "notes" | "ask"
 
-export const LessonTabs = ({ lesson, player }: { lesson: LessonDetail; player: PlayerControls }) => {
+interface Props {
+  lesson: LessonDetail
+  player: PlayerControls
+  active: LessonTab
+  onChange: (tab: LessonTab) => void
+}
+
+const count = (label: string, n: number) => (n ? `${label} (${n})` : label)
+
+export const LessonTabs = ({ lesson, player, active, onChange }: Props) => {
   const tutor = useTutorEnabled() // the "Ask" tab exists only when the server has an API key
   const ask = { key: "ask", label: "Ask", children: <AskPanel lesson={lesson} seek={player.seek} /> }
   return (
     <Tabs
       size="large"
-      defaultActiveKey="summary"
+      activeKey={active}
+      onChange={(key) => onChange(key as LessonTab)}
       items={[
         { key: "summary", label: "Summary", children: <SummaryPanel lesson={lesson} seek={player.seek} /> },
         {

@@ -10,7 +10,7 @@ interface Props {
   onSave: (text: string) => Promise<unknown>
 }
 
-const HINT = "Markdown: - bullets · **bold** · `code` · - [ ] todo · ⌘/Ctrl + Enter to pin"
+const HINT = "Markdown works: - bullets, **bold**, `code`, - [ ] todo. ⌘/Ctrl + Enter saves."
 
 /** Big markdown editor with a live preview; the note is pinned at the current video time. */
 export const NoteEditor = ({ saving, onSave }: Props) => {
@@ -46,7 +46,7 @@ export const NoteEditor = ({ saving, onSave }: Props) => {
         <Input.TextArea
           autoSize={{ minRows: 7, maxRows: 20 }}
           placeholder={
-            "Write while you watch — the note is pinned at the current video time.\n\n- key idea\n- **important** term"
+            "Write while you watch. The note keeps the time you wrote it at.\n\n- key idea\n- **important** term"
           }
           value={text}
           onChange={(e) => setText(e.target.value)}
@@ -69,7 +69,7 @@ export const NoteEditor = ({ saving, onSave }: Props) => {
 
       <div className={styles.editorFoot}>
         <Button type="primary" onClick={save} loading={saving} disabled={!text.trim()}>
-          Pin note at current time
+          Save note at this moment
         </Button>
       </div>
     </div>

@@ -31,13 +31,11 @@ export const CourseLibrary = () => {
   return (
     <section className={`container ${styles.library}`}>
       <LibrarySaveGate>
-        <SectionHeading title="Your lines" id="courses">
-          Every course is a line. Pick one up where you left off.
-        </SectionHeading>
+        <SectionHeading title="Library" id="courses" />
         {isLoading ? (
           <Skeleton active paragraph={{ rows: 6 }} />
         ) : !data.length ? (
-          <Empty description="No courses yet — paste a YouTube link above." />
+          <Empty description="No courses yet. Paste a YouTube link below." />
         ) : (
           <>
             <LibraryToolbar search={search} onSearch={setSearch} shown={visible.length} total={data.length} />

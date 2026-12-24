@@ -1,7 +1,7 @@
 .md {
   max-width: 780px;
-  font-size: 16px;
-  line-height: 1.75;
+  font-size: 17px;
+  line-height: 1.65;
   color: var(--ink);
 }
 
@@ -20,7 +20,7 @@
   align-items: center;
   gap: 10px;
   margin: 1.8em 0 0.6em;
-  font-size: 24px;
+  font-size: 28px;
 }
 
 .md h2::before {
@@ -33,28 +33,20 @@
 
 .md h2[data-key] {
   padding: 10px 14px;
-  border-radius: 12px;
+  border-radius: 6px;
   background: var(--tint);
-}
-
-.md h2[data-key]::before {
-  content: "★";
-  width: auto;
-  height: auto;
-  background: none;
-  color: var(--route);
 }
 
 .md h3 {
   margin: 1.4em 0 0.4em;
-  font-size: 18px;
+  font-size: 21px;
   color: var(--ink);
 }
 
 /* ---------- inline ---------- */
 .md strong {
   font-weight: 600;
-  background: linear-gradient(transparent 62%, color-mix(in srgb, var(--signal) 32%, transparent) 62%);
+  background: linear-gradient(transparent 62%, color-mix(in srgb, var(--signal) 45%, transparent) 62%);
 }
 
 .md em {
@@ -68,7 +60,7 @@
 }
 
 .md code {
-  font-family: var(--font-mono), monospace;
+  font-family: ui-monospace, Menlo, monospace;
   font-size: 0.88em;
   padding: 1px 6px;
   border-radius: 6px;
@@ -116,7 +108,7 @@
   height: 20px;
   border-radius: 50%;
   background: var(--tint);
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 600;
   line-height: 1;
 }
@@ -138,9 +130,8 @@
   margin: 1em 0;
   padding: 12px 16px;
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: 6px;
   background: var(--tint);
-  box-shadow: inset 4px 0 0 var(--route);
 }
 
 .md blockquote p {
@@ -150,12 +141,12 @@
 .md pre {
   margin: 1em 0;
   padding: 14px 16px;
-  border-radius: 12px;
+  border-radius: 6px;
   background: var(--deep);
-  color: #e8ecf8;
+  color: #fff;
   overflow-x: auto;
-  font-size: 13px;
-  line-height: 1.6;
+  font-size: 15px;
+  line-height: 1.5;
 }
 
 .md pre code {
@@ -170,9 +161,9 @@
   border-collapse: separate;
   border-spacing: 0;
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: 6px;
   overflow: hidden;
-  font-size: 14px;
+  font-size: 15px;
 }
 
 .md th {
@@ -207,23 +198,24 @@
   gap: 4px;
   padding: 0 8px;
   border: 0;
-  border-radius: 999px;
-  background: var(--tint);
-  color: var(--ink);
-  font-size: 12px;
-  line-height: 1.7;
+  border-radius: 3px;
+  background: var(--signal);
+  color: var(--dark);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.6;
   cursor: pointer;
   vertical-align: baseline;
 }
 
 .stamp:hover {
-  background: var(--route);
-  color: #fff;
+  background: var(--dark);
+  color: var(--signal);
 }
 
 /* Personal notes: same look, tighter. */
 .compact {
-  font-size: 15px;
+  font-size: 16px;
   line-height: 1.6;
 }
 

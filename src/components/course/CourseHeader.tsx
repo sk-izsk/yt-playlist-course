@@ -1,15 +1,13 @@
 "use client"
 
-import { DeleteOutlined, YoutubeOutlined } from "@ant-design/icons"
 import { Button, Popconfirm } from "antd"
+import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useDeleteCourse } from "@/client/hooks/useCourse"
 import { useSession } from "@/client/hooks/useSession"
 import { humanDuration } from "@/shared/format"
-import { lineFor } from "@/shared/lines"
 import type { CourseDetail } from "@/shared/types"
-import { LineBadge } from "../common/LineBadge"
-import { RouteBar } from "../common/RouteBar"
+import { ProgressBar } from "../common/ProgressBar"
 import { TokenChip } from "../common/TokenChip"
 import { SyncButton } from "./SyncButton"
 import styles from "./course.module.css"
@@ -23,28 +21,29 @@ export const CourseHeader = ({ course: c }: { course: CourseDetail }) => {
   const router = useRouter()
   const del = useDeleteCourse(c.token)
   const { canEdit } = useSession()
+  const next = c.lessons.find((l) => !l.completed)
 
   return (
     <header className={styles.header}>
-      <LineBadge title={c.title} size="lg" />
-      <div className={styles.headerBody}>
+      <div>
         <h1 className={styles.title}>{c.title}</h1>
         <div className={styles.meta}>
           <span>{c.channel}</span>
-          <span className="mono">{humanDuration(c.totalSec)}</span>
           <span>{c.lessonCount} lessons</span>
-          <span>{lineFor(c.line).name} line</span>
+          <span className="mono">{humanDuration(c.totalSec)}</span>
         </div>
-        <div className={styles.headerRoute}>
-          <RouteBar done={c.completedCount} total={c.lessonCount} maxStops={14} />
-          <span className="mono">
-            {c.completedCount}/{c.lessonCount}
-          </span>
+        <div className={styles.headerProgress}>
+          <ProgressBar done={c.completedCount} total={c.lessonCount} />
         </div>
         <div className={styles.actions}>
+          {next && (
+            <Link href={`/lessons/${next.token}`}>
+              <Button type="primary">{c.completedCount ? `Continue lesson ${next.position}` : "Start lesson 1"}</Button>
+            </Link>
+          )}
           <TokenChip token={c.token} />
           {c.kind === "playlist" && <SyncButton token={c.token} />}
-          <Button href={youtubeUrl(c)} target="_blank" icon={<YoutubeOutlined />}>
+          <Button href={youtubeUrl(c)} target="_blank" rel="noreferrer">
             YouTube
           </Button>
           {canEdit && (
@@ -54,14 +53,14 @@ export const CourseHeader = ({ course: c }: { course: CourseDetail }) => {
               okButtonProps={{ danger: true, loading: del.isPending }}
               onConfirm={() => del.mutateAsync().then(() => router.push("/"))}
             >
-              <Button type="text" danger icon={<DeleteOutlined />} aria-label="Delete course" />
+              <Button type="text" danger>
+                Delete
+              </Button>
             </Popconfirm>
           )}
         </div>
       </div>
-      <div className={styles.cover}>
-        <img src={c.thumbnail} alt="" />
-      </div>
+      <img src={c.thumbnail} alt="" className={styles.cover} />
     </header>
   )
 }

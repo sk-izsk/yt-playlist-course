@@ -1,68 +1,59 @@
-import { CheckOutlined, LoadingOutlined, PlayCircleOutlined } from "@ant-design/icons"
+import { CheckOutlined, LoadingOutlined } from "@ant-design/icons"
 import Link from "next/link"
-import { displayId, humanDuration } from "@/shared/format"
+import { humanDuration } from "@/shared/format"
 import type { LessonRow as Lesson } from "@/shared/types"
-import styles from "./stations.module.css"
+import styles from "./lesson-row.module.css"
 
-const Status = ({ lesson: l }: { lesson: Lesson }) => {
+const Status = ({ lesson: l, quiz }: { lesson: Lesson; quiz?: boolean }) => {
   if (l.transcriptStatus === "pending") {
     return (
-      <span className={styles.status} data-tone="muted">
+      <span>
         <LoadingOutlined /> Fetching transcript
       </span>
     )
   }
   if (l.kind === "light") {
-    return (
-      <span className={styles.status} data-tone="muted">
-        Light notes
-      </span>
-    )
+    return <span>{quiz ? "No quiz, light lesson" : "Light lesson, optional"}</span>
   }
-  if (l.hasNotes) {
-    return (
-      <span className={styles.status} data-tone="ok">
-        Notes and quiz
-      </span>
-    )
-  }
-  return (
-    <span className={styles.status} data-tone="warn">
-      Needs notes
-    </span>
+  return l.hasNotes ? (
+    <span>{quiz ? "Practice and quiz ready" : "Notes and quiz"}</span>
+  ) : (
+    <span data-tone="warn">Needs notes</span>
   )
 }
 
-/** One station on the course line. `next` marks where you are. */
-export const LessonRow = ({ lesson: l, next = false }: { lesson: Lesson; next?: boolean }) => (
+interface Props {
+  lesson: Lesson
+  /** Where you are in the course. */
+  next?: boolean
+  /** The lesson that is open now (sidebar on the lesson page). */
+  current?: boolean
+  /** Opens the lesson on its quiz. */
+  quiz?: boolean
+  compact?: boolean
+}
+
+export const LessonRow = ({ lesson: l, next = false, current = false, quiz, compact }: Props) => (
   <Link
-    href={`/lessons/${l.token}`}
+    href={`/lessons/${l.token}${quiz ? "?tab=quiz" : ""}`}
     className={styles.row}
     data-done={l.completed}
     data-next={next}
-    data-kind={l.kind}
-    aria-current={next ? "step" : undefined}
+    aria-current={current ? "page" : undefined}
   >
-    <span className={styles.stop} aria-hidden>
+    <span className={styles.tick} role="img" aria-label={l.completed ? "Finished" : next ? "Next" : "Not finished"}>
       {l.completed && <CheckOutlined />}
     </span>
-    <div className={styles.body}>
+    <span className={styles.body}>
       <span className={styles.title}>
         {l.title}
-        {l.isNew && (
-          <span className={styles.tag} data-tone="new">
-            new
-          </span>
-        )}
-        {l.kind === "light" && <span className={styles.tag}>optional</span>}
+        {l.isNew && <span className={styles.tag}>new</span>}
       </span>
       <span className={styles.sub}>
         <span>Lesson {l.position}</span>
-        <span className="mono">{displayId(l.token)}</span>
+        {!compact && <Status lesson={l} quiz={quiz} />}
+        <span className="mono">{humanDuration(l.durationSec)}</span>
       </span>
-    </div>
-    <Status lesson={l} />
-    <span className={`${styles.duration} mono`}>{humanDuration(l.durationSec)}</span>
-    <PlayCircleOutlined className={styles.play} />
+    </span>
   </Link>
 )

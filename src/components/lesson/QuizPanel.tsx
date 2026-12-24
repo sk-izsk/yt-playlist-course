@@ -23,7 +23,7 @@ const QuizAttempt = ({ items, seek }: Props) => {
   }
 
   if (!questions.length) {
-    return <Empty description="No quiz yet — it's written together with the notes." />
+    return <Empty description="No quiz yet. Your agent writes it together with the notes." />
   }
 
   const answered = Object.keys(answers).length

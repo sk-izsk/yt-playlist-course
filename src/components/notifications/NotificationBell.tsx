@@ -1,13 +1,12 @@
 "use client"
 
-import { BellOutlined } from "@ant-design/icons"
 import { Badge, Button } from "antd"
 import { useState } from "react"
 import { useCourses } from "@/client/hooks/useCourses"
 import { useNotificationActions, useNotifications } from "@/client/hooks/useNotifications"
 import { NotificationDrawer } from "./NotificationDrawer"
 
-/** Navbar bell: badge = unread activity + courses with new videos waiting. */
+/** Navbar "Alerts": badge = unread activity + courses with new videos waiting. */
 export const NotificationBell = () => {
   const [open, setOpen] = useState(false)
   const { data: events = [] } = useNotifications()
@@ -27,15 +26,15 @@ export const NotificationBell = () => {
 
   return (
     <>
-      <Badge count={unread + updatable} size="small" color={hasError ? "red" : undefined} offset={[-4, 4]}>
+      <Badge count={unread + updatable} size="small" color={hasError ? "#d61f3b" : "var(--primary)"} offset={[-4, 4]}>
         <Button
-          shape="circle"
           type="text"
-          aria-label={`Notifications${unread + updatable ? ` (${unread + updatable})` : ""}`}
-          icon={<BellOutlined />}
+          aria-label={`Alerts${unread + updatable ? ` (${unread + updatable})` : ""}`}
           onClick={openDrawer}
-          style={{ border: "1px solid var(--line)" }}
-        />
+          style={{ display: "block", fontWeight: 500, paddingInline: 12 }}
+        >
+          Alerts
+        </Button>
       </Badge>
       <NotificationDrawer open={open} onClose={() => setOpen(false)} events={events} courses={courses} />
     </>

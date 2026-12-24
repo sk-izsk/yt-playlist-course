@@ -2,10 +2,13 @@
 
 import { App } from "antd"
 import { useRouter } from "next/navigation"
-import { useCallback, useEffect, useMemo } from "react"
+import { useCallback, useEffect, useMemo, useState } from "react"
+import { useCourse } from "@/client/hooks/useCourse"
 import { useToggleComplete } from "@/client/hooks/useLesson"
 import { usePlayerShortcuts } from "@/client/hooks/usePlayerShortcuts"
+import { useTheaterToggle } from "@/client/hooks/useTheaterToggle"
 import { useYouTubePlayer } from "@/client/hooks/useYouTubePlayer"
+import { splitIntoDays } from "@/client/lib/plan"
 import { usePrefs } from "@/client/store/prefs"
 import { useSession } from "@/client/hooks/useSession"
 import { useDbSource } from "@/client/hooks/useDbSource"
@@ -13,26 +16,32 @@ import { routeStyle } from "@/shared/lines"
 import type { LessonDetail } from "@/shared/types"
 import { Crumbs } from "../common/Crumbs"
 import { LessonHeader } from "./LessonHeader"
-import { LessonTabs } from "./LessonTabs"
+import { LessonSidebar } from "./LessonSidebar"
+import { LessonTabs, type LessonTab } from "./LessonTabs"
 import { PlayerBar } from "./PlayerBar"
-import styles from "./lesson.module.css"
+import { TapeDeck } from "./TapeDeck"
+import styles from "./deck.module.css"
 
-export const LessonView = ({ lesson }: { lesson: LessonDetail }) => {
+// The page remounts per lesson, so "the last one ended by itself" is remembered out here.
+let playNext = false
+
+export const LessonView = ({ lesson, initialTab }: { lesson: LessonDetail; initialTab: LessonTab }) => {
   const toggle = useToggleComplete(lesson.token, lesson.course.token)
   const { message } = App.useApp()
   const router = useRouter()
-  const { speed, setSpeed, autoNext, theater, toggleTheater } = usePrefs()
+  const { speed, setSpeed, autoNext, theater, dailyMinutes } = usePrefs()
+  const toggleTheater = useTheaterToggle()
   const { mutateAsync } = toggle
   const { canEdit } = useSession()
   const { source } = useDbSource()
-  // Leaving the lesson page resets theater, so the next course opens in the default view.
-  // Moving lesson to lesson keeps this component mounted, so auto-next stays enlarged.
-  useEffect(
-    () => () => {
-      usePrefs.setState({ theater: false })
-    },
-    [],
-  )
+  const [tab, setTab] = useState(initialTab)
+  const [autoplay] = useState(() => playNext)
+  useEffect(() => {
+    playNext = false
+  }, [])
+  const { data: course } = useCourse(lesson.course.token)
+  const days = useMemo(() => (course ? splitIntoDays(course.lessons, dailyMinutes) : []), [course, dailyMinutes])
+  const day = days.find((d) => d.lessons.some((l) => l.token === lesson.token))?.index
   const nextHref = lesson.nextToken ? `/lessons/${lesson.nextToken}` : null
 
   // Finishing the video marks the lesson done, and with auto-next on, moves you along.
@@ -46,16 +55,18 @@ export const LessonView = ({ lesson }: { lesson: LessonDetail }) => {
       }
     }
     if (autoNext && nextHref) {
+      playNext = true
       router.push(nextHref)
     }
   }, [canEdit, source, lesson.completed, mutateAsync, message, autoNext, nextHref, router])
 
-  const { ref, seek, currentTime, togglePlay, skip } = useYouTubePlayer({
+  const { ref, seek, currentTime, togglePlay, skip, jump, clock } = useYouTubePlayer({
     videoId: lesson.videoId,
     resumeKey: lesson.token,
     startSec: lesson.startSec,
     endSec: lesson.endSec,
     speed,
+    autoplay,
     onEnded,
   })
   const player = useMemo(() => ({ seek, currentTime }), [seek, currentTime])
@@ -65,26 +76,42 @@ export const LessonView = ({ lesson }: { lesson: LessonDetail }) => {
     skip,
     speed,
     setSpeed,
+    theater,
     toggleTheater,
     next: nextHref ? () => router.push(nextHref) : null,
   })
 
-  // The course's line colour flows into the badge, summary headings and timestamp chips.
   return (
     <div style={routeStyle(lesson.course.line)}>
-      <Crumbs
-        items={[
-          { label: "Courses", href: "/#courses" },
-          { label: lesson.course.title, href: `/courses/${lesson.course.token}` },
-          { label: `Lesson ${lesson.position}` },
-        ]}
-      />
-      <div className={styles.stage} data-theater={theater}>
-        <div className={styles.player} ref={ref} />
+      <div className={`container ${styles.crumbs}`}>
+        <Crumbs
+          items={[
+            { label: "Library", href: "/#courses" },
+            { label: lesson.course.title, href: `/courses/${lesson.course.token}`, line: lesson.course.line },
+            { label: `Lesson ${lesson.position}` },
+          ]}
+        />
       </div>
-      <PlayerBar />
-      <LessonHeader lesson={lesson} toggle={toggle} />
-      <LessonTabs lesson={lesson} player={player} />
+      <section className={styles.deck} aria-label="Player">
+        <div className={styles.inner}>
+          <div className={styles.screen}>
+            <div className={styles.video} ref={ref} />
+            <LessonSidebar lesson={lesson} days={days} hidden={theater} />
+          </div>
+          <TapeDeck
+            lesson={lesson}
+            day={day}
+            player={{ togglePlay, skip, jump, clock }}
+            side={tab === "quiz" || tab === "practice" ? 1 : 0}
+            onSide={(side) => setTab(side ? "quiz" : "summary")}
+          />
+          <PlayerBar onTheater={toggleTheater} />
+        </div>
+      </section>
+      <div className="container">
+        <LessonHeader lesson={lesson} toggle={toggle} />
+        <LessonTabs lesson={lesson} player={player} active={tab} onChange={setTab} />
+      </div>
     </div>
   )
 }

@@ -8,7 +8,7 @@ import type { CourseSummary } from "@/shared/types"
 import styles from "./common.module.css"
 import { useSession } from "@/client/hooks/useSession"
 
-/** "+3 new videos" pill — click to add them. Safe inside a card link: it never navigates. */
+/** "3 new videos" sticker: click to add them. Safe inside a card link: it never navigates. */
 export const UpdateChip = ({ course }: { course: CourseSummary }) => {
   const { canEdit } = useSession() // visitors read only
   const update = useUpdateCourses()
@@ -29,9 +29,9 @@ export const UpdateChip = ({ course }: { course: CourseSummary }) => {
     return null
   }
   return (
-    <Tooltip title={`${n} new video${n > 1 ? "s" : ""} in this playlist — click to add`}>
+    <Tooltip title={`${n} new video${n > 1 ? "s" : ""} in this playlist. Click to add.`}>
       <button type="button" className={styles.updateChip} onClick={run} aria-label={`Add ${n} new videos`}>
-        {update.isPending ? <LoadingOutlined /> : <CloudDownloadOutlined />} +{n} new
+        {update.isPending ? <LoadingOutlined /> : <CloudDownloadOutlined />} {n} new video{n > 1 ? "s" : ""}
       </button>
     </Tooltip>
   )

@@ -1,85 +1,86 @@
 "use client"
 
-import { CheckOutlined } from "@ant-design/icons"
-import { Button, Segmented } from "antd"
-import { useEffect, useMemo, useRef, useState } from "react"
-import { splitIntoDays, todayIndex } from "@/client/lib/plan"
+import { Segmented } from "antd"
+import Link from "next/link"
+import { useMemo, useState } from "react"
+import { splitIntoDays, todayIndex, WEEK } from "@/client/lib/plan"
 import { DAILY_OPTIONS, usePrefs } from "@/client/store/prefs"
-import { humanDuration } from "@/shared/format"
 import type { LessonRow as Lesson } from "@/shared/types"
-import { LessonRow } from "./LessonRow"
+import { DayCard } from "./DayCard"
+import { DayRack } from "./DayRack"
+import { WeekSwitch } from "./WeekSwitch"
 import styles from "./course.module.css"
-import stations from "./stations.module.css"
+import rack from "./rack.module.css"
 
+const DAY_MS = 86_400_000
+const finishDate = (daysLeft: number) =>
+  new Date(Date.now() + (daysLeft - 1) * DAY_MS).toLocaleDateString(undefined, { day: "numeric", month: "long" })
+
+/** The daily plan: one tape per day, a week of them at a time, with the picked day's lessons beside it. */
 export const DayPlan = ({ lessons }: { lessons: Lesson[] }) => {
   const { dailyMinutes, setDailyMinutes } = usePrefs()
   const days = useMemo(() => splitIntoDays(lessons, dailyMinutes), [lessons, dailyMinutes])
   const today = todayIndex(days)
   const [picked, setPicked] = useState<number | null>(null)
+  const [side, setSide] = useState(0)
+
+  const pick = (day: number | null) => {
+    setPicked(day)
+    setSide(0)
+  }
+
   const active = days[Math.min(picked ?? today, days.length - 1)]
-  const nextToken = lessons.find((l) => !l.completed)?.token
-  const strip = useRef<HTMLDivElement>(null)
-
-  // On phones the pills are a horizontal strip: keep the selected day in view. scrollLeft, not
-  // scrollIntoView, so the page itself never jumps. A no-op on desktop, where the pills wrap.
-  const activeIndex = active?.index ?? 0
-  useEffect(() => {
-    const el = strip.current
-    const pill = el?.children[activeIndex] as HTMLElement | undefined
-    if (el && pill) {
-      el.scrollLeft = pill.offsetLeft - el.clientWidth / 2 + pill.offsetWidth / 2
-    }
-  }, [activeIndex])
-
   if (!active) {
     return null
   }
+  const week = Math.floor(active.index / WEEK)
+  const start = active.lessons.find((l) => !l.completed) ?? active.lessons[0]
+  const left = days.filter((d) => !d.done).length
+
   return (
-    <section>
-      <div className={styles.planHead}>
-        <h2>Your route</h2>
-        <span className={styles.muted}>
-          {days.length} days at {dailyMinutes} min a day
-        </span>
+    <section aria-labelledby="plan">
+      <div className={`container ${styles.planHead}`}>
+        <h2 id="plan">Your plan</h2>
         <Segmented
           value={dailyMinutes}
-          onChange={(v) => setDailyMinutes(Number(v))}
+          onChange={(v) => {
+            setDailyMinutes(Number(v))
+            pick(null)
+          }}
           options={DAILY_OPTIONS.map((m) => ({ value: m, label: `${m} min` }))}
+          aria-label="Minutes a day"
         />
-      </div>
-
-      <div ref={strip} className={styles.days} role="tablist" aria-label="Days">
-        {days.map((d) => {
-          const progress = d.done ? "done" : d.lessons.some((l) => l.completed) ? "partial" : undefined
-          return (
-            <Button
-              key={d.index}
-              role="tab"
-              aria-selected={d.index === active.index}
-              aria-label={`Day ${d.index + 1}${progress ? ` (${progress === "done" ? "completed" : "in progress"})` : ""}`}
-              data-progress={progress}
-              className={styles.day}
-              icon={d.done ? <CheckOutlined /> : undefined}
-              onClick={() => setPicked(d.index)}
-            >
-              Day {d.index + 1}
-            </Button>
-          )
-        })}
-      </div>
-
-      <div className={styles.dayHead}>
-        <h3>Day {active.index + 1}</h3>
-        <span>
-          {active.lessons.length} lesson{active.lessons.length === 1 ? "" : "s"}
+        <span className={styles.muted}>
+          One tape a day. {left ? `${left} to go, done by ${finishDate(left)}.` : "All of them finished."}
         </span>
-        <span className="mono">{humanDuration(active.totalSec)}</span>
-        {active.index === today && <span className={styles.today}>Today</span>}
       </div>
-      <div className={stations.list}>
-        {active.lessons.map((l) => (
-          <LessonRow key={l.token} lesson={l} next={l.token === nextToken} />
-        ))}
+      <div className={rack.stage}>
+        <div className="container">
+          <WeekSwitch
+            week={week}
+            weeks={Math.ceil(days.length / WEEK)}
+            today={today}
+            picked={active.index}
+            onPick={pick}
+          />
+          <DayRack
+            key={week}
+            days={days.slice(week * WEEK, (week + 1) * WEEK)}
+            picked={active.index}
+            today={today}
+            side={side}
+            onPick={(d) => d !== active.index && pick(d)}
+            onSide={setSide}
+          >
+            <Link href={`/lessons/${start.token}`} className={rack.play}>
+              Play this tape
+            </Link>
+            <button type="button" className={rack.ghost} onClick={() => setSide(1 - side)}>
+              Turn to side {side ? "A" : "B"}
+            </button>
+          </DayRack>
+          <DayCard day={active} isToday={active.index === today} side={side} onSide={setSide} next={days[today]} />
+        </div>
       </div>
     </section>
   )

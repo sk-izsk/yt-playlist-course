@@ -19,7 +19,7 @@ practice, no sense of progress, and rewatching to find "that one explanation" ea
 
 Tubewise turns a playlist link into a structured course:
 
-- **A route, not a list.** Lessons are drawn as metro stops and split into a 30–120 minute daily plan.
+- **A tape a day, not a list.** Each course is a cassette, and its lessons are split into a 30–120 minute daily plan.
 - **Notes you can trust.** Each lesson gets a scannable summary with clickable timestamps, easy/medium/hard practice
   (real LeetCode/GFG problems for DSA courses) and a quiz. A wrong answer jumps the video to the moment that explains it.
 - **Written from the transcript, checked by code.** An AI agent (Claude Code or Codex) writes every lesson by hand
@@ -31,7 +31,7 @@ Tubewise turns a playlist link into a structured course:
 - **Course import:** paste a video or playlist link. Playlists become one lesson per video; long videos with YouTube
   chapters are split into one lesson per chapter.
 - **Learning UI:** embedded player (speed, theater mode, auto-next, keyboard shortcuts), progress, a daily plan,
-  timestamped personal notes, quizzes that seek the video, light/dark "Transit" theme.
+  timestamped personal notes, quizzes that seek the video, light and dark themes.
 - **Public demo, private library:** logged-out visitors see only the courses you mark as demo, with none of your
   progress, pins, update counts or notifications; every other course is hidden. Only the owner can add, sync,
   delete, track progress or edit notes.
@@ -156,7 +156,7 @@ Desktop and Codex all get the same guarded access.
 |---|---|
 | **Next.js 16** (App Router, route handlers, `proxy.ts`) | UI and JSON API in one deploy; proxy guards the Settings page |
 | **React 19 + TypeScript** | UI; strict types shared between server and client (`src/shared`) |
-| **antd 6** | Component library, themed into the "Transit" look (Geist / Geist Mono) |
+| **antd 6** | Component library, themed to match the cassette look (Barlow / Barlow Condensed / Permanent Marker) |
 | **TanStack Query + ky + zustand** | Server state and caching, HTTP with the auth-refresh hook, local UI prefs |
 | **Postgres on Neon** | Primary database (serverless, free tier, pooled connections) |
 | **drizzle-orm + drizzle-kit + node-postgres** | Typed queries, real transactions, versioned SQL migrations |

@@ -1,32 +1,33 @@
-import { LINES } from "@/shared/lines"
 import { SectionHeading } from "../common/SectionHeading"
+import { Tape } from "../tape/Tape"
 import styles from "./home.module.css"
 
-// A real sequence, so it's drawn as three stops on one line.
+const READY = "Notes and quizzes ready"
 const STEPS = [
   {
-    title: "Paste a video or playlist",
-    body: "Long videos with chapters are split into lessons. Transcripts download in the background.",
+    title: "Record it",
+    body: "Paste a link. The videos become lessons, long ones are split by their chapters, and the transcripts download by themselves.",
+    tape: { label: "" },
   },
   {
-    title: "Hand the course id to your agent",
-    body: "Claude or Codex writes notes, easy to hard practice and a quiz for every lesson that needs one.",
+    title: "Your agent writes the notes",
+    body: "Claude or Codex writes notes, practice and a quiz for every lesson, through the Tubewise MCP server.",
+    tape: { label: "Written by Claude", note: READY },
   },
   {
-    title: "Ride it to the last stop",
-    body: "Pick 30 to 120 minutes a day. A wrong quiz answer jumps the video to the moment that explains it.",
+    title: "Play one tape a day",
+    body: "Choose 30 to 120 minutes. A wrong quiz answer rewinds the video to the moment that explains it.",
+    tape: { label: "Day 1", note: READY, progress: 0.6 },
   },
 ]
 
 export const HowItWorks = () => (
   <section className={`container ${styles.section}`} id="how">
-    <SectionHeading title="How a playlist becomes a route" />
-    <ol className={styles.steps} style={{ ["--route" as string]: LINES[1].hex }}>
-      {STEPS.map((s, i) => (
-        <li key={s.title} className={styles.step}>
-          <span className={styles.stepStop} aria-hidden>
-            {i + 1}
-          </span>
+    <SectionHeading title="How a playlist becomes a tape" />
+    <ol className={styles.steps}>
+      {STEPS.map((s) => (
+        <li key={s.title}>
+          <Tape line={4} spine={s.tape.label || "New tape"} {...s.tape} />
           <h3>{s.title}</h3>
           <p>{s.body}</p>
         </li>

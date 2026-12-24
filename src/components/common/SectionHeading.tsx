@@ -8,7 +8,7 @@ interface Props {
   id?: string
 }
 
-/** Left-aligned section heading, like station signage. No eyebrow labels, no accent words. */
+/** Left-aligned section heading. */
 export const SectionHeading = ({ title, children, id }: Props) => (
   <div className={styles.heading} id={id}>
     <h2>{title}</h2>

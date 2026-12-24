@@ -4,7 +4,7 @@ import { NavActions } from "./NavActions"
 import styles from "./NavBar.module.css"
 
 export const NavBar = () => (
-  <header className={styles.wrap}>
+  <header className={styles.wrap} data-chrome>
     <nav className={styles.bar} aria-label="Main">
       <Link href="/" className={styles.logo}>
         <Logo />

@@ -1,10 +1,11 @@
 "use client"
 
-import { Segmented, Typography } from "antd"
+import { Segmented } from "antd"
 import { useSyncExternalStore } from "react"
 import { useDbSource } from "@/client/hooks/useDbSource"
 import { isLocalhost } from "@/shared/localhost"
 import { BackupButton } from "./BackupButton"
+import styles from "./settings.module.css"
 
 const subscribe = () => () => {}
 const localBrowser = () => isLocalhost(window.location.hostname)
@@ -14,31 +15,37 @@ const serverSnapshot = () => false
 export const DataSource = () => {
   const { available, source, set } = useDbSource()
   const local = useSyncExternalStore(subscribe, localBrowser, serverSnapshot)
-  if (!available) {
-    return (
-      <Typography.Paragraph type="secondary" style={{ margin: 0 }}>
-        No local backup configured. Set <code>LOCAL_DATABASE_URL</code> in <code>.env.local</code> and run{" "}
-        <code>make db-backup</code> (or <code>make backup-install</code> for every 15 minutes) to get a read-only mirror
-        here.
-      </Typography.Paragraph>
-    )
-  }
   return (
-    <div>
-      <Segmented
-        value={source}
-        disabled={set.isPending}
-        onChange={(v) => set.mutate(v as "live" | "backup")}
-        options={[
-          { value: "live", label: "Neon (live)" },
-          { value: "backup", label: "Local backup (read-only)" },
-        ]}
-      />
-      {local && <BackupButton />}
-      <Typography.Paragraph type="secondary" style={{ margin: "8px 0 0" }}>
-        Also refreshed by <code>make db-backup</code> and, if installed, every 15 minutes by{" "}
-        <code>make backup-install</code>. Disaster recovery: point <code>DATABASE_URL</code> at the mirror.
-      </Typography.Paragraph>
-    </div>
+    <section className={styles.section}>
+      <h2>Data source</h2>
+      {available ? (
+        <>
+          <p>Choose which copy of your library you see. The local backup is read-only.</p>
+          <div className={styles.row}>
+            <Segmented
+              value={source}
+              disabled={set.isPending}
+              onChange={(v) => set.mutate(v as "live" | "backup")}
+              options={[
+                { value: "live", label: "Neon, live" },
+                { value: "backup", label: "Local backup, read-only" },
+              ]}
+            />
+          </div>
+          <h3>Backup</h3>
+          <p className={styles.soft}>
+            <code>make backup-install</code> refreshes the backup every 15 minutes, <code>make db-backup</code> does it
+            once. If Neon is ever lost, point <code>DATABASE_URL</code> at the backup.
+          </p>
+          {local && <BackupButton />}
+        </>
+      ) : (
+        <p>
+          No local backup configured. Set <code>LOCAL_DATABASE_URL</code> in <code>.env.local</code> and run{" "}
+          <code>make db-backup</code> (or <code>make backup-install</code> for every 15 minutes) to get a read-only copy
+          here.
+        </p>
+      )}
+    </section>
   )
 }

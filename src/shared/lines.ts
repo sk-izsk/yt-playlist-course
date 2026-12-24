@@ -1,14 +1,17 @@
 import type { CSSProperties } from "react"
 
-/** The network's line colours. Saturated enough to read on white and on the dark "night map". */
+/**
+ * Cassette shell colours. "Line" is the database column name (courses.line); its order is stored data, so never
+ * reorder. All of them carry dark text (--dark).
+ */
 export const LINES = [
-  { name: "Red", hex: "#E8483B" },
-  { name: "Green", hex: "#1F9D55" },
-  { name: "Blue", hex: "#2563EB" },
-  { name: "Amber", hex: "#E39A0B" },
-  { name: "Violet", hex: "#7C3AED" },
-  { name: "Teal", hex: "#0E9AA7" },
-  { name: "Magenta", hex: "#D6409F" },
+  { name: "Coral", hex: "#ff7452" },
+  { name: "Mint", hex: "#4fd1a0" },
+  { name: "Sky", hex: "#86c5ff" },
+  { name: "Yellow", hex: "#ffd93b" },
+  { name: "Lilac", hex: "#c9b6ff" },
+  { name: "Lime", hex: "#bfe45c" },
+  { name: "Pink", hex: "#ff8fbd" },
 ] as const
 
 export type Line = (typeof LINES)[number]
@@ -35,16 +38,6 @@ export const pickLine = (token: string, used: number[]): number => {
   const least = Math.min(...counts)
   const preferred = hash(token) % LINES.length
   return counts[preferred] === least ? preferred : counts.indexOf(least)
-}
-
-/** Two-letter line code from the title, like a metro roundel ("System Design" → "SD"). */
-export const lineCode = (title: string) => {
-  const words = title
-    .replace(/[^\p{L}\p{N}\s]/gu, " ")
-    .split(/\s+/)
-    .filter(Boolean)
-  const code = words.length > 1 ? words[0][0] + words[1][0] : (words[0] ?? "?").slice(0, 2)
-  return code.toUpperCase()
 }
 
 /** Spread on a container so everything inside can use var(--route). */

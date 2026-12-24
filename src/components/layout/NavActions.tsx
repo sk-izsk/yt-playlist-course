@@ -1,18 +1,17 @@
 "use client"
 
-import { SettingOutlined } from "@ant-design/icons"
-import { Button, Tag, Tooltip } from "antd"
+import { Tag } from "antd"
 import Link from "next/link"
 import { useDbSource } from "@/client/hooks/useDbSource"
 import { useSession } from "@/client/hooks/useSession"
-import { LogoutButton } from "../auth/LogoutButton"
+import { logout } from "@/client/logout"
 import { NotificationBell } from "../notifications/NotificationBell"
 import { MobileMenu } from "./MobileMenu"
 import { ThemeToggle } from "./ThemeToggle"
 import styles from "./NavBar.module.css"
 
 /**
- * Right side of the nav. Desktop: inline theme, settings, logout and the CTA.
+ * Right side of the nav. Desktop: settings, theme, logout and the CTA.
  * Phones: only the bell stays inline; everything else moves into the ☰ sheet.
  */
 export const NavActions = () => {
@@ -23,27 +22,24 @@ export const NavActions = () => {
       {source === "backup" && (
         <Link href="/settings">
           <Tag color="warning" style={{ margin: 0 }}>
-            <span className={styles.desktopOnly}>Local backup · read-only</span>
+            <span className={styles.desktopOnly}>Local backup, read-only</span>
             <span className={styles.phoneOnly}>Backup</span>
           </Tag>
         </Link>
       )}
       {user && <NotificationBell />}
       <div className={styles.desktop}>
-        <ThemeToggle />
         {user && (
-          <Tooltip title="Settings">
-            <Link href="/settings" aria-label="Settings">
-              <Button
-                shape="circle"
-                type="text"
-                icon={<SettingOutlined />}
-                style={{ border: "1px solid var(--line)" }}
-              />
-            </Link>
-          </Tooltip>
+          <Link href="/settings" className={styles.action}>
+            Settings
+          </Link>
         )}
-        {user && <LogoutButton />}
+        <ThemeToggle className={styles.action} />
+        {user && (
+          <button type="button" className={styles.action} onClick={logout}>
+            Log out
+          </button>
+        )}
         {canEdit && (
           <Link href="/#add" className={styles.cta}>
             Add a course

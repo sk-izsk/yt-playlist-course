@@ -6,45 +6,30 @@
 }
 
 .card {
-  width: min(380px, 100%);
-  padding: 32px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--surface);
-  box-shadow: var(--shadow);
+  width: min(400px, 100%);
 }
 
-.brand {
+.brand,
+.brand:hover {
   display: flex;
   align-items: center;
   gap: 10px;
   color: var(--ink);
-  font-size: 18px;
-  font-weight: 600;
-  letter-spacing: -0.02em;
+  font:
+    400 24px/1 var(--font-hand),
+    cursive;
 }
 
 .title {
-  margin: 24px 0 16px;
-  color: var(--ink);
-  font-size: 24px;
-  font-weight: 600;
-  letter-spacing: -0.02em;
+  margin: 4px 0 16px;
+  font-size: 40px;
 }
 
 .hint {
-  margin: 16px 0 0;
+  margin: 20px 0 0;
   color: var(--ink-soft);
-  font-size: 13px;
-  line-height: 1.5;
 }
 
 .alert {
   margin-bottom: 16px;
-}
-
-@media (max-width: 640px) {
-  .card {
-    padding: 24px;
-  }
 }

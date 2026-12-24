@@ -14,7 +14,7 @@ interface Props {
 }
 
 export const NotificationDrawer = ({ open, onClose, events, courses }: Props) => (
-  <Drawer title="Notifications" open={open} onClose={onClose} size={420} className={styles.drawer}>
+  <Drawer title="Alerts" open={open} onClose={onClose} size={420} className={styles.drawer}>
     <UpdatesList courses={courses} onNavigate={onClose} />
     <ActivityList events={events} onNavigate={onClose} />
   </Drawer>

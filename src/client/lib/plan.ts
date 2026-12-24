@@ -37,6 +37,9 @@ export const splitIntoDays = (lessons: LessonRow[], minutesPerDay: number): Plan
   return days
 }
 
+/** Tapes in the rack at once. */
+export const WEEK = 7
+
 /** "Today" = the first day with unfinished lessons. */
 export const todayIndex = (days: PlanDay[]) => {
   const i = days.findIndex((d) => !d.done)

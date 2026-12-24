@@ -20,18 +20,13 @@
 
 .head h3 {
   margin-right: auto;
-  font-family: var(--font-sans);
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--ink-soft);
+  font-size: 23px;
 }
 
 .empty {
   margin: 0;
   color: var(--ink-soft);
-  font-size: 13px;
+  font-size: 15px;
 }
 
 /* ---------- updates ---------- */
@@ -40,27 +35,21 @@
   align-items: center;
   gap: 10px;
   padding: 10px 12px;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  background: var(--surface);
+  border-radius: 6px;
+  background: var(--tint);
 }
 
 .updateTitle {
   flex: 1;
   min-width: 0;
   overflow: hidden;
-  font-size: 14px;
+  font-size: 15px;
   text-overflow: ellipsis;
   white-space: nowrap;
   color: var(--ink) !important;
 }
 
 .updateCount {
-  padding: 2px 8px;
-  border-radius: 999px;
-  background: var(--tint);
-  color: var(--primary);
-  font-size: 12px;
   font-weight: 600;
   white-space: nowrap;
 }
@@ -71,7 +60,7 @@
   align-items: flex-start;
   gap: 10px;
   padding: 10px 12px;
-  border-radius: 12px;
+  border-radius: 6px;
   color: var(--ink) !important;
   transition: background 0.15s;
 }
@@ -81,7 +70,7 @@
 }
 
 .event[data-unread="true"] {
-  background: var(--tint);
+  background: var(--warn-bg);
 }
 
 .icon {
@@ -111,7 +100,7 @@
   gap: 2px;
   flex: 1;
   min-width: 0;
-  font-size: 13px;
+  font-size: 15px;
 }
 
 .eventText span {
@@ -121,6 +110,6 @@
 
 .time {
   color: var(--ink-soft);
-  font-size: 11px;
+  font-size: 15px;
   white-space: nowrap;
 }

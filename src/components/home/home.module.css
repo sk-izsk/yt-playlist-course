@@ -1,254 +1,122 @@
-/* ---------- hero ---------- */
+/* ---------- hero: next lesson on the left, its tape on the right ---------- */
 .hero {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  align-items: center;
-  gap: 48px;
-  padding-block: 64px 80px;
+  min-height: 330px;
+  background: var(--deck);
+  color: #fff;
 }
 
-.heroCopy {
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
+.hero > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 500px);
+  align-items: center;
+  gap: 24px 56px;
+  padding-block: 20px;
+}
+
+.hero p {
+  max-width: 52ch;
+  margin: 0;
+  font-size: 18px;
+  line-height: 1.5;
 }
 
 .heroTitle {
-  max-width: 680px;
-  font-size: 48px;
-  line-height: 1;
-  letter-spacing: -0.035em;
+  max-width: 20ch;
+  margin: 8px 0 14px;
+  font-size: clamp(34px, 4.4vw, 54px);
 }
 
-@media (min-width: 1200px) {
-  .heroTitle {
-    font-size: 60px;
-  }
+.play,
+.play:hover {
+  display: inline-block;
+  margin-top: 24px;
+  padding: 14px 28px;
+  border-radius: 4px;
+  background: var(--signal);
+  color: var(--dark);
+  font-size: 19px;
+  font-weight: 600;
 }
 
-.heroSub {
-  max-width: 520px;
-  margin: 0;
-  color: var(--ink-soft);
-  font-size: 18px;
-  line-height: 28px;
+.play:hover {
+  background: #fff;
 }
 
-.map {
-  width: 100%;
-  height: auto;
-}
-
-.mapLine {
-  fill: none;
-  stroke-width: 10;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  /* Every route is shorter than 1000 user units, so one 1000-long dash covers it. Resting state is fully
-     drawn; the animation only runs *from* hidden, so lines never get stuck invisible. */
-  stroke-dasharray: 1000;
-  stroke-dashoffset: 0;
-  animation: draw 1.4s var(--ease) backwards;
-}
-
-@keyframes draw {
-  from {
-    stroke-dashoffset: 1000;
-  }
-}
-
-.station {
-  fill: var(--surface);
-  stroke: var(--ink);
-  stroke-width: 3;
-}
-
-.interchange {
-  fill: var(--surface);
-  stroke: var(--ink);
-  stroke-width: 3.5;
-}
-
-.here {
-  fill: var(--surface);
-  stroke: var(--signal);
-  stroke-width: 5;
-}
-
-.mapLabel {
-  fill: var(--ink-soft);
-  font-family: var(--font-mono), monospace;
-  font-size: 13px;
-}
-
-/* Live map: the part of a line you haven't travelled yet is faded. */
-.mapAhead {
-  opacity: 0.45;
-}
-
-.mapRoute {
-  cursor: pointer;
-}
-
-.mapRoute:hover .mapLabel,
-.mapRoute:focus-visible .mapLabel {
-  fill: var(--ink);
-  text-decoration: underline;
-}
-
-.mapRoute:hover .mapAhead {
-  opacity: 0.7;
-  transition: opacity 0.2s var(--ease);
+.play:focus-visible {
+  outline-color: #fff;
 }
 
 /* ---------- add form ---------- */
 .addCard {
-  width: min(560px, 100%);
-  padding: 8px;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  background: var(--surface);
-  box-shadow: var(--shadow);
-  scroll-margin-top: 120px;
+  display: grid;
+  grid-template-columns: minmax(0, 380px) minmax(0, 1fr);
+  align-items: center;
+  gap: 20px 48px;
+  padding: 16px 32px;
+  border-radius: 6px;
+  background: var(--tint);
+  scroll-margin-top: 90px;
 }
 
 .addForm {
-  display: flex;
-  align-items: center;
-  gap: 8px;
+  display: grid;
+  justify-items: start;
+  gap: 14px;
 }
 
-.addForm :global(.ant-input-affix-wrapper) {
-  border: 0;
-  border-radius: 999px;
-  background: transparent;
-  box-shadow: none !important;
+.addForm h2 {
+  font-size: 34px;
 }
 
-.addActions {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  flex-shrink: 0;
+.addForm p {
+  margin: 0;
 }
 
-/* "Add many": the pill becomes a rounded panel with the textarea on top. */
-.addCard:has([data-many="true"]) {
-  border-radius: 20px;
-}
-
-.addForm[data-many="true"] {
-  flex-direction: column;
-  align-items: stretch;
-}
-
-.addForm[data-many="true"] .addActions {
-  justify-content: space-between;
-}
-
-.addForm[data-many="true"] textarea {
-  border-radius: 12px;
-}
-
-/* Phones: a pill can't fit input + two buttons, so stack like "Add many". */
-@media (max-width: 520px) {
-  .addCard {
-    border-radius: 20px;
-  }
-  .addForm {
-    flex-direction: column;
-    align-items: stretch;
-  }
-  .addActions {
-    justify-content: space-between;
-  }
-}
-
-/* ---------- sections ---------- */
+/* ---------- how it works ---------- */
 .section {
-  padding-block: 80px;
+  padding-block: 72px;
+  scroll-margin-top: 64px;
 }
 
-/* ---------- how it works: three stations on one line ---------- */
 .steps {
-  position: relative;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 32px;
-  list-style: none;
+  gap: 32px 40px;
+  margin: 0;
   padding: 0;
+  list-style: none;
+}
+
+.steps h3 {
+  margin: 8px 0;
+  font-size: 24px;
+}
+
+.steps p {
+  max-width: 42ch;
   margin: 0;
-}
-
-.steps::before {
-  content: "";
-  position: absolute;
-  top: 19px;
-  left: 20px;
-  right: 20px;
-  height: 6px;
-  border-radius: 3px;
-  background: var(--route);
-}
-
-.step {
-  position: relative;
-}
-
-.stepStop {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  margin-bottom: 24px;
-  border: 4px solid var(--ink);
-  border-radius: 50%;
-  background: var(--surface);
-  font-family: var(--font-mono), monospace;
-  font-weight: 600;
-}
-
-.step h3 {
-  margin-bottom: 8px;
-  font-size: 20px;
-  line-height: 28px;
-}
-
-.step p {
-  margin: 0;
-  max-width: 34ch;
   color: var(--ink-soft);
-  line-height: 24px;
+  line-height: 1.5;
 }
 
 @media (max-width: 860px) {
-  .hero {
-    grid-template-columns: 1fr;
-    padding-top: 40px;
-  }
-  .heroTitle {
-    font-size: 48px;
-  }
-  .map {
-    max-width: 480px;
-  }
+  .hero > div,
+  .addCard,
   .steps {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
-  .steps::before {
-    top: 20px;
-    bottom: 20px;
-    left: 19px;
-    right: auto;
-    width: 6px;
-    height: auto;
+  .heroTape {
+    order: -1;
+    max-width: 340px;
   }
-  .step {
-    padding-left: 64px;
+  .hero > div {
+    padding-bottom: 32px;
   }
-  .stepStop {
-    position: absolute;
-    left: 0;
-    top: 0;
+  .addCard {
+    padding: 8px 20px 24px;
+  }
+  .addCard > span,
+  .steps span:first-child {
+    max-width: 280px;
   }
 }

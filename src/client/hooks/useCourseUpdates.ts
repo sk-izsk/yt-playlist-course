@@ -24,9 +24,9 @@ export const useCheckCourse = (token: string) => {
     onSuccess: ({ available }) => {
       refresh(token)
       if (available) {
-        message.info(`${available} new video${available > 1 ? "s" : ""} available — press Update to add them`)
+        message.info(`${available} new video${available > 1 ? "s" : ""} found. Press Add to put them in the course`)
       } else {
-        message.success("Up to date — no new videos")
+        message.success("No new videos")
       }
     },
   })

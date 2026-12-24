@@ -10,7 +10,7 @@ import styles from "./common.module.css"
 export const TokenChip = ({ token }: { token: string }) => {
   const copy = useCopy()
   return (
-    <Tooltip title={`Copy full id — ${token}`}>
+    <Tooltip title={`Copy the full id, ${token}`}>
       <button type="button" className={`${styles.token} mono`} onClick={() => copy(token, "Id copied")}>
         {displayId(token)} <CopyOutlined />
       </button>

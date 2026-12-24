@@ -7,6 +7,7 @@ import { api, errorMessage } from "@/client/api"
 import { useSession } from "@/client/hooks/useSession"
 import { safeNext } from "@/shared/safe-next"
 import { Logo } from "../layout/Logo"
+import { TurnableTape } from "../tape/TurnableTape"
 import styles from "./LoginForm.module.css"
 
 type Fields = { username: string; password: string }
@@ -47,10 +48,11 @@ export const LoginForm = () => {
   return (
     <div className={styles.page}>
       <div className={styles.card}>
-        <div className={styles.brand}>
+        <Link href="/" className={styles.brand}>
           <Logo />
           Tubewise
-        </div>
+        </Link>
+        <TurnableTape line={3} spine="Your tapes" label="Your tapes" progress={0.3} spinning={busy} />
         <h1 className={styles.title}>Log in</h1>
         {error && <Alert type="error" title={error} showIcon className={styles.alert} />}
         <Form<Fields> layout="vertical" onFinish={submit} requiredMark={false} disabled={busy}>

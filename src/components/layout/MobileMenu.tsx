@@ -19,7 +19,7 @@ import type { ReactNode } from "react"
 import { createPortal } from "react-dom"
 import { useSession } from "@/client/hooks/useSession"
 import { usePrefs } from "@/client/store/prefs"
-import { logout } from "../auth/LogoutButton"
+import { logout } from "@/client/logout"
 import { useMenuOpen } from "./useMenuOpen"
 import styles from "./MobileMenu.module.css"
 
@@ -69,7 +69,7 @@ export const MobileMenu = () => {
       </button>
       {open &&
         createPortal(
-          // Portal: the sticky nav's backdrop-filter would otherwise trap position: fixed inside the bar.
+          // Portal: inside the sticky nav it would be stuck in the nav's stacking context.
           <div className={styles.sheet} role="dialog" aria-modal="true" aria-label="Navigation">
             <button type="button" className={styles.close} aria-label="Close navigation" onClick={close}>
               <CloseOutlined />
