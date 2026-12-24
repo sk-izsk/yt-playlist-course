@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { App } from "antd"
 import type { CourseSummary } from "@/shared/types"
 import { api, errorMessage } from "../api"
+import { transcriptPoll } from "../lib/transcripts"
 import { qk } from "../query-keys"
 
 export const useCourse = (token: string) => {
@@ -9,7 +10,8 @@ export const useCourse = (token: string) => {
     queryKey: qk.course(token),
     queryFn: () => api.course(token),
     // Keep polling while transcripts are still being fetched in the background.
-    refetchInterval: (q) => (q.state.data?.lessons.some((l) => l.transcriptStatus === "pending") ? 3000 : false),
+    refetchInterval: (q) =>
+      transcriptPoll(Boolean(q.state.data?.lessons.some((l) => l.transcriptStatus === "pending"))),
   })
 }
 
