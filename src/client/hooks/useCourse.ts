@@ -13,18 +13,6 @@ export const useCourse = (token: string) => {
   })
 }
 
-export const useSyncCourse = (token: string) => {
-  const qc = useQueryClient()
-  return useMutation({
-    mutationFn: () => api.syncCourse(token),
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: qk.course(token) })
-      qc.invalidateQueries({ queryKey: qk.courses })
-      qc.invalidateQueries({ queryKey: qk.notifications })
-    },
-  })
-}
-
 /**
  * Removes the course from the list instantly (optimistic), shows "Deleting… → Deleted",
  * and puts it back with an error toast if the server refuses.

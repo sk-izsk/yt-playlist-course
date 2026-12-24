@@ -2,7 +2,7 @@ import { and, asc, eq, inArray, isNull, sql } from "drizzle-orm"
 import { db, first, schema } from "../db/client"
 import type { AuthUser } from "../auth/tokens"
 import type { CourseDetail, CourseSummary } from "@/shared/types"
-import { toLessonRow } from "./mappers"
+import { lessonColumns, toLessonRow } from "./mappers"
 
 const { courses, lessons } = schema
 
@@ -51,7 +51,7 @@ export const liveLesson = inArray(lessons.courseId, db.select({ id: courses.id }
 /** Agent tokens and the CLI are the owner by definition: they see everything. */
 export const OWNER: AuthUser = { id: 0, role: "owner", sid: "" }
 export const isOwner = (user: AuthUser | null) => user?.role === "owner"
-const visible = (user: AuthUser | null) => (isOwner(user) ? live : and(live, eq(courses.demo, true)))
+export const visible = (user: AuthUser | null) => (isOwner(user) ? live : and(live, eq(courses.demo, true)))
 
 /** Strips the owner's activity from a course summary for visitors. */
 const anonymous = <T extends CourseSummary>(c: T): T => ({
@@ -99,17 +99,20 @@ export const findCourseByYoutubeId = (youtubeId: string) =>
   first(db.select().from(courses).where(eq(courses.youtubeId, youtubeId)).limit(1))
 
 export const getCourseDetail = async (token: string, user: AuthUser | null): Promise<CourseDetail | null> => {
-  const summary = await first(summaryQuery().where(and(eq(courses.token, token), visible(user))))
+  const where = and(eq(courses.token, token), visible(user))
+  const [summary, rows] = await Promise.all([
+    first(summaryQuery().where(where)),
+    db
+      .select(lessonColumns)
+      .from(lessons)
+      .innerJoin(courses, eq(lessons.courseId, courses.id))
+      .where(where)
+      .orderBy(asc(lessons.position)),
+  ])
   if (!summary) {
     return null
   }
-  const rows = await db
-    .select()
-    .from(lessons)
-    .innerJoin(courses, eq(lessons.courseId, courses.id))
-    .where(eq(courses.token, token))
-    .orderBy(asc(lessons.position))
-  const detail = { ...summary, lessons: rows.map((r) => toLessonRow(r.lessons)) }
+  const detail = { ...summary, lessons: rows.map(toLessonRow) }
   return isOwner(user) ? detail : anonymousDetail(detail)
 }
 
@@ -124,5 +127,8 @@ export const deleteCourse = async (token: string) =>
   ).length > 0
 
 /** Opening a course clears its "new" badges. */
-export const markCourseSeen = (courseId: number) =>
-  db.update(lessons).set({ isNew: false }).where(eq(lessons.courseId, courseId))
+export const markCourseSeen = (token: string) =>
+  db
+    .update(lessons)
+    .set({ isNew: false })
+    .where(inArray(lessons.courseId, db.select({ id: courses.id }).from(courses).where(eq(courses.token, token))))

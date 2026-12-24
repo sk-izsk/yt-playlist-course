@@ -62,6 +62,15 @@ export const checkCourses = async () => {
   await pool.query("DROP TRIGGER reject_order ON courses")
   await reorderCourses([course.token, untouched.course.token], { token: course.token, pinned: true })
   assert.equal((await pool.query("select pinned from courses where id=$1", [course.id])).rows[0].pinned, true)
+  const order = async () =>
+    (
+      await pool.query("select id from courses where id = any($1) order by sort_order", [
+        [course.id, untouched.course.id],
+      ])
+    ).rows
+  assert.deepEqual(await order(), [{ id: course.id }, { id: untouched.course.id }])
+  await reorderCourses([untouched.course.token, course.token])
+  assert.deepEqual(await order(), [{ id: untouched.course.id }, { id: course.id }])
 
   // Migration stops on existing duplicates without deleting any lesson or its content.
   await pool.query("DROP INDEX lessons_video_chapter_unique")

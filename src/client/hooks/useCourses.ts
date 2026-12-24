@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+import { useQuery } from "@tanstack/react-query"
 import { api } from "../api"
 import { qk } from "../query-keys"
 
@@ -11,11 +11,3 @@ export const useCourses = () =>
     // Keep polling in a background browser tab so the toast is waiting when you come back.
     refetchIntervalInBackground: true,
   })
-
-export const useAddCourse = () => {
-  const qc = useQueryClient()
-  return useMutation({
-    mutationFn: api.addCourse,
-    onSuccess: () => qc.invalidateQueries({ queryKey: qk.courses }),
-  })
-}

@@ -33,6 +33,7 @@ Local, single-user app that turns YouTube videos and playlists into courses. The
 - `make dev`: dev server at http://localhost:3000.
 - `make check`: typecheck, lint (**oxlint**, warnings fail too), format check (**oxfmt**) and the `*.check.ts` self-tests. **Run it before saying you're done.** `make fmt` formats; config in `.oxlintrc.json` / `.oxfmtrc.json`. There is no ESLint or Prettier.
 - `make build`: production build; catches broken imports that dev mode tolerates.
+- GitHub runs `make check` on every PR (`.github/workflows/check.yml`).
 - `make list | pending | show | add | sync | transcripts`: the agent CLI (Part B). Local mode uses `DATABASE_URL`; with `TUBEWISE_URL` + `TUBEWISE_TOKEN` set it goes through the app's agent API instead (`scripts/agent/remote.ts`). The MCP server is `mcp/server.ts` (see `docs/mcp.md`).
 
 ## Conventions (the user asked for these, so follow them)
@@ -73,6 +74,7 @@ Data flow: component → hook (TanStack Query) → `client/api.ts` (ky) → `app
 - **Schema changes:** edit `schema.ts`, run `make db-generate`, read the new SQL in `drizzle/`, then `make db-migrate`. Nothing migrates on load. **Restart the dev server** afterwards, because a hot-reloaded server can keep a stale drizzle schema and fail with "Cannot read properties of undefined (reading 'Symbol(drizzle:Columns)')".
 - **ky 2** reads error bodies into `err.data`, and `err.response.json()` throws. Use `errorMessage()` from `client/api.ts`, which never throws.
 - **Errors surface automatically:** `useErrorToasts` toasts any failed query or mutation. A mutation that shows its own error sets `meta: { silentError: true }` to avoid a double toast. Server failures go to the `events` table and show in the 🔔 notification center.
+- **Lesson lists leave out the notes text.** `lessonsOfCourse()` selects `lessonColumns` (`repo/mappers.ts`), which has `hasNotes` instead of `summary`: a long course carries hundreds of KB of notes. Need the text for a whole course? `summariesOf()`. Avoid a query per lesson.
 - **Transcripts run in-process.** Stopping the server mid-load leaves lessons `pending`. `POST /api/sync` (called on app open) resumes them, and the loop stops if its course gets deleted.
 - **New videos are detect-then-add.** `check-updates` only counts them (`courses.available_updates` drives the "+N new" chip, banner and bell), and `sync-course` actually adds them.
 - **Ids:** every course and lesson has a full **UUID v4**. The UI *shows* only the part before the first dash (`displayId()`), and every copy action copies the full UUID.

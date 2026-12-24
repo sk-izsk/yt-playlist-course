@@ -5,7 +5,7 @@ import { clock } from "@/shared/format"
 import type { LessonContext } from "@/shared/agent-format"
 
 // The plan picked Haiku: cheapest current model, plenty for "explain this part of the lesson".
-export const TUTOR_MODEL = "claude-haiku-5-5"
+const TUTOR_MODEL = "claude-haiku-5-5"
 export type Audience = "owner" | "public"
 export type Turn = { role: "user" | "assistant"; content: string }
 

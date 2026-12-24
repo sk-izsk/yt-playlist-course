@@ -2,6 +2,7 @@ import { and, asc, eq, isNull, max } from "drizzle-orm"
 import { db, first, schema, type DbExecutor } from "../db/client"
 import { newId } from "../tokens"
 import { live, liveLesson } from "./courses"
+import { lessonColumns } from "./mappers"
 
 const { lessons, courses } = schema
 
@@ -24,7 +25,7 @@ export const findLesson = (token: string) =>
   )
 
 export const lessonsOfCourse = (courseId: number, executor: DbExecutor = db) =>
-  executor.select().from(lessons).where(eq(lessons.courseId, courseId)).orderBy(asc(lessons.position))
+  executor.select(lessonColumns).from(lessons).where(eq(lessons.courseId, courseId)).orderBy(asc(lessons.position))
 
 export const maxPosition = async (courseId: number, executor: DbExecutor = db): Promise<number> => {
   const row = await first(
@@ -58,7 +59,7 @@ export const insertLessons = async (
         isNew: opts.isNew ?? false,
       })),
     )
-    .returning()
+    .returning(lessonColumns)
 }
 
 export const setCompleted = async (token: string, done: boolean) =>

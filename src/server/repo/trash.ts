@@ -3,7 +3,7 @@ import { currentSource, db, schema } from "../db/client"
 import { HttpError } from "../http-error"
 
 const { courses } = schema
-export const TRASH_DAYS = 7
+const TRASH_DAYS = 7
 const TRASH_MS = TRASH_DAYS * 24 * 60 * 60 * 1000
 
 /** Hard-deletes courses that sat in the trash longer than 7 days (lessons, notes, quiz cascade). */
