@@ -33,12 +33,6 @@ export const useTogglePin = () =>
   )
 
 /** `tokens` is the whole list in its new order. */
-export const useReorderCourses = () =>
-  useOptimisticCourses(api.reorderCourses, (list, tokens: string[]) => {
-    const byToken = new Map(list.map((c) => [c.token, c]))
-    return tokens.flatMap((t) => byToken.get(t) ?? [])
-  })
-
 export const useMoveCourse = () =>
   useOptimisticCourses(api.moveCourse, (list, { tokens, pin }: CourseDrop) => {
     const byToken = new Map(list.map((c) => [c.token, pin?.token === c.token ? { ...c, pinned: pin.pinned } : c]))

@@ -1,8 +1,8 @@
 import { lessonContentSchema } from "@/shared/content-schema"
 import { qualityIssues } from "@/shared/content-quality"
 import { shuffleQuiz } from "@/shared/shuffle-quiz"
-import { findLesson, lessonsOfCourse } from "../repo/lessons"
-import { getTranscript, quizOf, replaceLessonContent } from "../repo/lesson-content"
+import { findLesson } from "../repo/lessons"
+import { answerOrdersOf, getTranscript, replaceLessonContent, summariesOf } from "../repo/lesson-content"
 
 /**
  * Validates agent-written JSON and stores it. Throws a readable error listing every problem.
@@ -24,11 +24,15 @@ export const saveLessonContent = async (token: string, raw: unknown, opts: { for
   }
 
   const startSec = lesson.startSec ?? 0
-  const others = (await lessonsOfCourse(lesson.courseId)).filter((l) => l.id !== lesson.id)
-  // ponytail: one quiz query per sibling lesson; fine for playlists of ~100, batch with inArray if it gets slow.
-  const otherQuizzes = await Promise.all(others.map((l) => quizOf(l.id)))
-  const otherAnswerOrders = otherQuizzes.map((qs) => qs.map((q) => q.answerIndex).join(",")).filter(Boolean)
-  const transcript = await getTranscript(lesson.id)
+  const [summaries, answerOrders, transcript] = await Promise.all([
+    summariesOf(lesson.courseId),
+    answerOrdersOf(lesson.courseId),
+    getTranscript(token),
+  ])
+  // Compare with the other lessons only, not with this lesson's own previous notes.
+  summaries.delete(lesson.id)
+  answerOrders.delete(lesson.id)
+  const otherAnswerOrders = [...answerOrders.values()]
   // Answer positions are code's job, not the agent's: shuffle so no habit (all A, C,A,D,B…) survives.
   const content = { ...parsed.data, quiz: shuffleQuiz(parsed.data.quiz, otherAnswerOrders) }
 
@@ -37,7 +41,7 @@ export const saveLessonContent = async (token: string, raw: unknown, opts: { for
     startSec,
     endSec: lesson.endSec ?? startSec + lesson.durationSec,
     segmentStarts: (transcript?.segments ?? []).map(([sec]) => sec),
-    otherSummaries: others.flatMap((l) => (l.summary ? [l.summary] : [])),
+    otherSummaries: [...summaries.values()],
     otherAnswerOrders,
   })
   if (issues.length) {

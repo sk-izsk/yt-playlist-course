@@ -1,9 +1,9 @@
 // DTOs shared by API routes, client hooks and the agent CLI.
 
 export type Difficulty = "easy" | "medium" | "hard"
-export type TranscriptStatus = "pending" | "ok" | "none" | "error"
+type TranscriptStatus = "pending" | "ok" | "none" | "error"
 /** core = real teaching; light = intro / chit-chat / promo, optional to watch. null until notes exist. */
-export type LessonKind = "core" | "light"
+type LessonKind = "core" | "light"
 
 export interface CourseSummary {
   token: string

@@ -1,8 +1,8 @@
 import { findCourse } from "../repo/courses"
 import type { AuthUser } from "../auth/tokens"
-import { getTranscript, practiceOf, quizOf } from "../repo/lesson-content"
+import { answerOrdersOf, getTranscript, practiceCountsOf, summariesOf } from "../repo/lesson-content"
 import { getLessonDetail } from "../repo/lesson-detail"
-import { findLesson, lessonsOfCourse } from "../repo/lessons"
+import { lessonsOfCourse } from "../repo/lessons"
 import { compactTranscript } from "@/shared/transcript-compact"
 import { HEAD_SEC, targetChars, type LessonContext, type ReportData, type TranscriptMode } from "@/shared/agent-format"
 
@@ -16,11 +16,7 @@ export const lessonContext = async (
   if (!lesson) {
     return null
   }
-  const record = await findLesson(token)
-  if (!record) {
-    return null
-  }
-  const t = await getTranscript(record.id)
+  const t = await getTranscript(token)
   const start = lesson.startSec ?? 0
   const lines = t ? (mode === "head" ? t.segments.filter(([sec]) => sec < start + HEAD_SEC) : t.segments) : []
   return {
@@ -36,25 +32,30 @@ export const reportData = async (courseToken: string): Promise<ReportData | null
   if (!course) {
     return null
   }
-  const lessons = await lessonsOfCourse(course.id)
-  const rows = await Promise.all(
-    lessons.map(async (l) => {
-      if (!l.summary) {
-        return { position: l.position, minutes: Math.round(l.durationSec / 60), kind: null }
-      }
-      const [quiz, practice] = await Promise.all([quizOf(l.id), practiceOf(l.id)])
-      return {
-        position: l.position,
-        minutes: Math.round(l.durationSec / 60),
-        kind: l.kind,
-        summaryChars: l.summary.length,
-        timestamps: (l.summary.match(/#t=\d+/g) ?? []).length,
-        practice: practice.length,
-        quiz: quiz.length,
-        answers: quiz.map((q) => q.answerIndex).join(","),
-      }
-    }),
-  )
+  const [lessons, summaries, answerOrders, practiceCounts] = await Promise.all([
+    lessonsOfCourse(course.id),
+    summariesOf(course.id),
+    answerOrdersOf(course.id),
+    practiceCountsOf(course.id),
+  ])
+  const rows = lessons.map((l) => {
+    const summary = summaries.get(l.id)
+    const minutes = Math.round(l.durationSec / 60)
+    if (!summary) {
+      return { position: l.position, minutes, kind: null }
+    }
+    const answers = answerOrders.get(l.id) ?? ""
+    return {
+      position: l.position,
+      minutes,
+      kind: l.kind,
+      summaryChars: summary.length,
+      timestamps: (summary.match(/#t=\d+/g) ?? []).length,
+      practice: practiceCounts.get(l.id) ?? 0,
+      quiz: answers ? answers.split(",").length : 0,
+      answers,
+    }
+  })
   return { title: course.title, rows }
 }
 

@@ -1,32 +1,42 @@
+import { and, asc, eq } from "drizzle-orm"
 import type { LessonDetail } from "@/shared/types"
+import { db, first, schema } from "../db/client"
 import { toLessonRow } from "./mappers"
 import type { AuthUser } from "../auth/tokens"
-import { findCourseById, isOwner } from "./courses"
-import { findLesson, lessonsOfCourse } from "./lessons"
+import { isOwner, visible } from "./courses"
 import { notesOf, practiceOf, quizOf } from "./lesson-content"
+
+const { courses, lessons } = schema
 
 /** Everything the lesson page needs in one payload. */
 export const getLessonDetail = async (token: string, user: AuthUser | null): Promise<LessonDetail | null> => {
-  const lesson = await findLesson(token)
-  if (!lesson) {
+  // Authorize before fetching any practice, quiz or notes: this finds only lessons the user may open.
+  const found = await first(
+    db
+      .select({ lesson: lessons, course: courses })
+      .from(lessons)
+      .innerJoin(courses, eq(lessons.courseId, courses.id))
+      .where(and(eq(lessons.token, token), visible(user)))
+      .limit(1),
+  )
+  if (!found) {
     return null
   }
-
-  const course = await findCourseById(lesson.courseId)
-  // Authorize before fetching any lesson material; deletion can race the first lookup.
-  if (!course || (!isOwner(user) && !course.demo)) {
-    return null
-  }
+  const { lesson, course } = found
   const [siblings, practice, quiz, notes] = await Promise.all([
-    lessonsOfCourse(lesson.courseId),
+    db
+      .select({ token: lessons.token })
+      .from(lessons)
+      .where(eq(lessons.courseId, course.id))
+      .orderBy(asc(lessons.position)),
     practiceOf(lesson.id),
     quizOf(lesson.id),
     isOwner(user) ? notesOf(lesson.id) : [], // personal notes stay personal, even on a public course
   ])
-  const idx = siblings.findIndex((l) => l.id === lesson.id)
+  const idx = siblings.findIndex((l) => l.token === lesson.token)
 
   return {
-    ...toLessonRow(lesson),
+    ...toLessonRow({ ...lesson, hasNotes: lesson.summary != null }),
     ...(isOwner(user) ? {} : { completed: false, isNew: false }),
     startSec: lesson.startSec,
     endSec: lesson.endSec,

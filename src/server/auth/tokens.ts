@@ -5,7 +5,7 @@ export type Role = "owner" | "demo"
 export type AuthUser = { id: number; role: Role; sid: string }
 
 // ponytail: AUTH_ACCESS_TTL_SEC exists only to test expiry quickly; leave it unset.
-export const ACCESS_TTL_SEC = Number(process.env.AUTH_ACCESS_TTL_SEC ?? 15 * 60)
+const ACCESS_TTL_SEC = Number(process.env.AUTH_ACCESS_TTL_SEC ?? 15 * 60)
 export const IDLE_MS = 24 * 60 * 60 * 1000
 
 const secret = () => {

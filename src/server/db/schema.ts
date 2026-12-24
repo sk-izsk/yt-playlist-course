@@ -87,25 +87,33 @@ const lessonRef = () =>
     .notNull()
     .references(() => lessons.id, { onDelete: "cascade" })
 
-export const practice = pgTable("practice", {
-  id: id(),
-  lessonId: lessonRef(),
-  difficulty: text("difficulty", { enum: ["easy", "medium", "hard"] }).notNull(),
-  title: text("title").notNull(),
-  prompt: text("prompt").notNull(),
-  hint: text("hint"),
-  url: text("url"),
-})
+export const practice = pgTable(
+  "practice",
+  {
+    id: id(),
+    lessonId: lessonRef(),
+    difficulty: text("difficulty", { enum: ["easy", "medium", "hard"] }).notNull(),
+    title: text("title").notNull(),
+    prompt: text("prompt").notNull(),
+    hint: text("hint"),
+    url: text("url"),
+  },
+  (t) => [index("practice_lesson_idx").on(t.lessonId)],
+)
 
-export const quiz = pgTable("quiz", {
-  id: id(),
-  lessonId: lessonRef(),
-  question: text("question").notNull(),
-  options: jsonb("options").$type<string[]>().notNull(),
-  answerIndex: integer("answer_index").notNull(),
-  explanation: text("explanation"),
-  atSec: integer("at_sec"),
-})
+export const quiz = pgTable(
+  "quiz",
+  {
+    id: id(),
+    lessonId: lessonRef(),
+    question: text("question").notNull(),
+    options: jsonb("options").$type<string[]>().notNull(),
+    answerIndex: integer("answer_index").notNull(),
+    explanation: text("explanation"),
+    atSec: integer("at_sec"),
+  },
+  (t) => [index("quiz_lesson_idx").on(t.lessonId)],
+)
 
 /** AI tutor calls per day and audience ("owner" | "public"): the free-tier caps count here. */
 export const tutorUsage = pgTable(
@@ -118,10 +126,14 @@ export const tutorUsage = pgTable(
   (t) => [primaryKey({ columns: [t.day, t.audience] })],
 )
 
-export const notes = pgTable("notes", {
-  id: id(),
-  lessonId: lessonRef(),
-  atSec: integer("at_sec").notNull(),
-  text: text("text").notNull(),
-  createdAt: ms("created_at").notNull().$defaultFn(now),
-})
+export const notes = pgTable(
+  "notes",
+  {
+    id: id(),
+    lessonId: lessonRef(),
+    atSec: integer("at_sec").notNull(),
+    text: text("text").notNull(),
+    createdAt: ms("created_at").notNull().$defaultFn(now),
+  },
+  (t) => [index("notes_lesson_idx").on(t.lessonId)],
+)

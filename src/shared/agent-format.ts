@@ -9,7 +9,7 @@ export type LessonContext = {
   targetChars: number
   transcript: { lang: string; mode: TranscriptMode; lines: Array<[number, string]> } | null
 }
-export type ReportRow = {
+type ReportRow = {
   position: number
   minutes: number
   kind: string | null

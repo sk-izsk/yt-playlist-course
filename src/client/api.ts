@@ -97,7 +97,6 @@ export const api = {
     http.post("courses", { json: { url } }).json<{ token: string; title: string; created: boolean }>(),
   deleteCourse: (token: string) => http.delete(`courses/${token}`).json(),
   setPinned: (token: string, pinned: boolean) => http.patch(`courses/${token}`, { json: { pinned } }).json(),
-  reorderCourses: (tokens: string[]) => http.put("courses/order", { json: { tokens } }).json(),
   moveCourse: (move: CourseDrop) => http.put("courses/order", { json: move }).json(),
   syncCourse: (token: string) => http.post(`courses/${token}/sync`).json<SyncResult>(),
   syncStale: () => http.post("sync").json<{ token: string; title: string; available: number }[]>(),
