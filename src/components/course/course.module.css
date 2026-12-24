@@ -1,250 +1,166 @@
-/* ---------- header: line roundel · title · cover ---------- */
-.header {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) 200px;
-  gap: 24px;
-  align-items: start;
-  margin-bottom: 32px;
+/* ---------- the course colour, with its route ---------- */
+.flood {
+  --ink: #fff;
+  --line: #ffffff80;
+  --tint: #ffffff24;
+  padding-block: 30px 16px;
+  background: var(--route);
+  color: #fff;
 }
 
-.headerBody {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  min-width: 0;
+.flood :focus-visible {
+  outline-color: #fff;
 }
 
 .title {
-  font-size: 36px;
-  line-height: 40px;
+  max-width: 24ch;
+  font-size: clamp(30px, 3.8vw, 52px);
 }
 
 .meta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 16px;
-  color: var(--ink-soft);
-  font-size: 14px;
-}
-
-.headerRoute {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  max-width: 560px;
-  font-size: 13px;
-  color: var(--ink-soft);
-}
-
-.cover {
-  position: relative;
-  border-radius: 12px;
-  overflow: hidden;
-}
-
-.cover img {
-  display: block;
-  width: 100%;
-  aspect-ratio: 16 / 9;
-  object-fit: cover;
-}
-
-.cover::after {
-  content: "";
-  position: absolute;
-  inset: auto 0 0;
-  height: 6px;
-  background: var(--route);
+  margin: 10px 0 18px;
 }
 
 .actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
+}
+
+.main,
+.main:hover {
+  display: inline-block;
+  padding: 0 20px;
+  border-radius: 8px;
+  background: var(--primary);
+  color: var(--on-primary);
+  font-weight: 600;
+  line-height: 44px;
+  white-space: nowrap;
+}
+
+.main:hover {
+  background: var(--primary-hover);
+}
+
+.flood .main {
+  background: #fff;
+  color: var(--dark);
+}
+
+.flood .main:hover {
+  background: var(--signal);
+}
+
+.plan {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 18px;
+  margin-top: 30px;
+}
+
+.plan h2 {
+  font-size: 26px;
+}
+
+/* ---------- the picked day ---------- */
+.day {
+  padding-block: 34px 48px;
+  scroll-margin-top: 0;
+}
+
+.day > header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 18px;
+  margin-bottom: 8px;
+}
+
+.day h2 {
+  font-size: 32px;
+}
+
+.day > header > :last-child {
+  margin-left: auto;
+}
+
+.lessons > * {
+  animation: arrive 0.35s var(--ease) backwards;
+}
+
+.lessons > :nth-child(2) {
+  animation-delay: 50ms;
+}
+
+.lessons > :nth-child(n + 3) {
+  animation-delay: 100ms;
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
 }
 
 /* ---------- banners ---------- */
-.banner {
+.agent {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
-  padding: 16px 16px 16px 24px;
-  margin-bottom: 32px;
-  border: 1px solid var(--line);
-  border-radius: 16px;
-  background: var(--surface);
+  gap: 16px 32px;
+  margin-bottom: 48px;
+  padding: 24px 28px;
+  border-radius: 8px;
+  background: var(--tint);
+}
+
+.agent h2 {
+  font-size: 24px;
+}
+
+.agent p {
+  margin: 6px 0 14px;
+}
+
+.bars {
+  display: grid;
+  flex: 1;
+  gap: 8px;
+  max-width: 640px;
+}
+
+.bar {
+  display: grid;
+  grid-template-columns: 110px minmax(0, 1fr);
+  align-items: center;
+  font-weight: 600;
 }
 
 .updateBanner {
   display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 12px 16px 12px 24px;
-  margin-bottom: 16px;
-  border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
-  border-radius: 16px;
-  background: color-mix(in srgb, var(--accent) 8%, var(--surface));
-}
-
-.updateBanner > span {
-  flex: 1;
-}
-
-.updateIcon {
-  font-size: 20px;
-  color: var(--accent);
-}
-
-.bars {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  flex: 1;
-  min-width: 0;
-}
-
-.bar {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.bar :global(.ant-progress) {
-  flex: 1;
-  margin: 0;
-}
-
-.bar :global(.ant-progress-track) {
-  background: var(--route) !important;
-}
-
-.barLabel {
-  width: 88px;
-  flex-shrink: 0;
-  font-size: 13px;
-  font-weight: 600;
-}
-
-.muted {
-  color: var(--ink-soft);
-  font-size: 14px;
-}
-
-/* ---------- plan ---------- */
-.planHead {
-  display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 12px 16px;
-  margin-bottom: 16px;
-}
-
-.planHead h2 {
-  margin-right: auto;
-  font-size: 24px;
-}
-
-.days {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-bottom: 24px;
-}
-
-/* Day pills: done = filled in the line colour, partial = line-coloured outline,
-   selected = ink ring so it still reads on top of either state. */
-.days .day[data-progress="partial"] {
-  border-color: var(--route);
-  color: var(--ink);
-}
-
-.days .day[data-progress="done"] {
-  border-color: var(--route);
-  background: var(--route);
-  color: #fff;
-}
-
-.days .day[data-progress="done"]:hover {
-  border-color: var(--route) !important;
-  background: color-mix(in srgb, var(--route) 85%, #000) !important;
-  color: #fff !important;
-}
-
-.days .day[aria-selected="true"] {
-  outline: 2px solid var(--ink);
-  outline-offset: 2px;
-}
-
-.days .day[aria-selected="true"]:not([data-progress="done"]) {
-  border-color: var(--ink);
-  background: var(--ink);
-  color: var(--paper);
-}
-
-.dayHead {
-  display: flex;
-  align-items: baseline;
+  justify-content: space-between;
   gap: 12px;
-  margin-bottom: 8px;
-  font-size: 14px;
-  color: var(--ink-soft);
-}
-
-.dayHead h3 {
-  font-size: 20px;
-  color: var(--ink);
+  padding: 12px var(--gut);
+  background: var(--warn-bg);
+  color: var(--warn-fg);
 }
 
 @media (max-width: 760px) {
-  .header {
-    grid-template-columns: auto minmax(0, 1fr);
+  .day {
+    scroll-margin-top: 60px;
   }
-  .cover {
-    display: none;
+  .day > header > :last-child {
+    margin-left: 0;
   }
-  .title {
-    font-size: 30px;
-    line-height: 36px;
-  }
-  .banner {
+  .agent {
     flex-direction: column;
     align-items: stretch;
-  }
-}
-
-.today {
-  align-self: center;
-  padding: 2px 10px;
-  border-radius: 999px;
-  background: var(--signal);
-  color: #101826;
-  font-size: 12px;
-  font-weight: 600;
-}
-
-/* Phones: badge above the title, and the day pills become one swipeable strip instead of a wall of 90 buttons. */
-@media (max-width: 640px) {
-  .header {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 16px;
-  }
-  .title {
-    font-size: 26px;
-    line-height: 32px;
-  }
-  .days {
-    position: relative;
-    flex-wrap: nowrap;
-    margin-inline: -16px;
-    padding: 4px 16px;
-    overflow-x: auto;
-    scroll-snap-type: x proximity;
-    scrollbar-width: none;
-  }
-  .days .day {
-    flex-shrink: 0;
-    scroll-snap-align: start;
+    padding: 20px;
   }
 }

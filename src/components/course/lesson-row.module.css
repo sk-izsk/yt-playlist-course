@@ -1,0 +1,114 @@
+/* Colours are pinned on hover too: antd's global a:hover would recolour the row. */
+.row,
+.row:hover {
+  display: grid;
+  grid-template-columns: 170px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 18px;
+  padding: 9px 0;
+  color: var(--ink);
+}
+
+.row img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 8px;
+  object-fit: cover;
+}
+
+.row[data-done="true"] img {
+  opacity: 0.55;
+}
+
+.row:hover .title {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.row[data-compact="true"] {
+  grid-template-columns: 24px minmax(0, 1fr) auto;
+  gap: 14px;
+  min-height: 56px;
+  padding: 8px 12px;
+  border-radius: 8px;
+}
+
+.row[data-compact="true"]:hover {
+  background: var(--tint);
+}
+
+.row[aria-current="page"],
+.row[aria-current="page"]:hover {
+  background: var(--route);
+  color: #fff;
+}
+
+.tick {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 2px solid currentcolor;
+  border-radius: 50%;
+  font-size: 12px;
+}
+
+.row[data-done="true"] .tick {
+  border-color: #147d53;
+  background: #147d53;
+  color: #fff;
+}
+
+.body {
+  min-width: 0;
+}
+
+.title {
+  display: block;
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.row[data-compact="true"] .title {
+  font-size: 16px;
+}
+
+.sub {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 16px;
+  color: var(--ink-soft);
+  font-size: 15px;
+}
+
+.row[aria-current="page"] .sub {
+  color: inherit;
+}
+
+.sub [data-tone="warn"] {
+  color: var(--warn-fg);
+}
+
+.tag {
+  margin-left: 8px;
+  padding: 1px 7px;
+  border-radius: 5px;
+  background: var(--warn-bg);
+  color: var(--warn-fg);
+  font-size: 14px;
+}
+
+@media (max-width: 760px) {
+  .row {
+    grid-template-columns: 112px minmax(0, 1fr);
+    gap: 14px;
+  }
+  .row:not([data-compact="true"]) > :last-child {
+    display: none;
+  }
+  .title {
+    font-size: 17px;
+  }
+}

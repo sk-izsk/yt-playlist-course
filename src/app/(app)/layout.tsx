@@ -1,16 +1,21 @@
 import { AutoSync } from "@/components/layout/AutoSync"
 import { Footer } from "@/components/layout/Footer"
+import styles from "@/components/layout/NavBar.module.css"
 import { NavBar } from "@/components/layout/NavBar"
+import { PlayerProvider } from "@/components/player/PlayerProvider"
 
 // Everything behind login. /login sits outside this group, so it gets no nav and no background syncing.
 const AppLayout = ({ children }: LayoutProps<"/">) => (
-  // Column that fills the window so the footer sits at the bottom even on short pages.
-  <div style={{ display: "flex", flexDirection: "column", minHeight: "100dvh" }}>
+  <PlayerProvider>
     <AutoSync />
-    <NavBar />
-    <main style={{ flex: 1 }}>{children}</main>
-    <Footer />
-  </div>
+    <div className={styles.shell}>
+      <NavBar />
+      <div className={styles.page}>
+        <main>{children}</main>
+        <Footer />
+      </div>
+    </div>
+  </PlayerProvider>
 )
 
 export default AppLayout

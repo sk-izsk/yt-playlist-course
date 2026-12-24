@@ -1,10 +1,10 @@
 "use client"
 
-import { CloudSyncOutlined, PoweroffOutlined } from "@ant-design/icons"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { App, Button, Typography } from "antd"
+import { App, Button } from "antd"
 import { api, errorMessage } from "@/client/api"
 import { useSession } from "@/client/hooks/useSession"
+import styles from "./settings.module.css"
 
 const when = (ms: number | null) => (ms ? new Date(ms).toLocaleString() : "never")
 const mb = (bytes: number | null) => (bytes ? `${(bytes / 1024 / 1024).toFixed(1)} MB` : "")
@@ -36,27 +36,17 @@ export const BackupButton = () => {
   const s = status.data
 
   return (
-    <div style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap", marginTop: 12 }}>
-      <Button
-        icon={<PoweroffOutlined />}
-        loading={start.isPending}
-        disabled={!canEdit || run.isPending}
-        onClick={() => start.mutate()}
-      >
+    <div className={styles.row}>
+      <Button loading={start.isPending} disabled={!canEdit || run.isPending} onClick={() => start.mutate()}>
         {start.isPending ? "Starting database…" : "Start local database"}
       </Button>
-      <Button
-        icon={<CloudSyncOutlined />}
-        loading={run.isPending}
-        disabled={!canEdit || start.isPending}
-        onClick={() => run.mutate()}
-      >
+      <Button loading={run.isPending} disabled={!canEdit || start.isPending} onClick={() => run.mutate()}>
         {run.isPending ? "Backing up…" : "Back up now"}
       </Button>
-      <Typography.Text type="secondary">
+      <span className={styles.soft}>
         Last backup: {when(s?.lastAt ?? null)}
-        {s?.file ? ` · ${mb(s.sizeBytes)} · ${s.dumps} of 14 dated dumps kept` : ""}
-      </Typography.Text>
+        {s?.file ? `, ${mb(s.sizeBytes)}. ${s.dumps} of 14 dated dumps kept.` : ""}
+      </span>
     </div>
   )
 }

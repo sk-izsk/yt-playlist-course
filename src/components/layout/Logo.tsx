@@ -1,26 +1,15 @@
-import { LINES } from "@/shared/lines"
-
-/** Three lines meeting at one station — the app's mark. */
-export const Logo = ({ size = 26 }: { size?: number }) => (
+/** A course as a route with one stop to go: the app's mark. app/icon.svg is the same drawing. */
+export const Logo = ({ size = 30 }: { size?: number }) => (
   <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden>
+    <rect width="32" height="32" rx="8" fill="var(--dark)" />
     <path
-      d="M3 22 L13 12 H29"
+      d="M7 10h13a5.5 5.5 0 0 1 0 11h-6"
       fill="none"
-      stroke={LINES[0].hex}
+      stroke="var(--signal)"
       strokeWidth="4"
       strokeLinecap="round"
-      strokeLinejoin="round"
+      pathLength="1"
     />
-    <path d="M16 3 V29" fill="none" stroke={LINES[2].hex} strokeWidth="4" strokeLinecap="round" />
-    <path
-      d="M3 10 L9 16 H29"
-      fill="none"
-      stroke={LINES[1].hex}
-      strokeWidth="4"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      opacity="0.9"
-    />
-    <rect x="10.5" y="9.5" width="11" height="9" rx="4.5" fill="var(--surface)" stroke="var(--ink)" strokeWidth="2.5" />
+    <circle cx="10" cy="21" r="3.5" fill="#fff" />
   </svg>
 )

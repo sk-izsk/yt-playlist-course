@@ -1,6 +1,5 @@
 "use client"
 
-import { CloudDownloadOutlined } from "@ant-design/icons"
 import { Button } from "antd"
 import { useUpdateCourses } from "@/client/hooks/useCourseUpdates"
 import type { CourseDetail } from "@/shared/types"
@@ -20,8 +19,7 @@ export const CourseUpdateBanner = ({ course }: { course: CourseDetail }) => {
     return null
   }
   return (
-    <div className={styles.updateBanner}>
-      <CloudDownloadOutlined className={styles.updateIcon} />
+    <div className={styles.updateBanner} role="status">
       <span>
         <b>
           {n} new video{n > 1 ? "s" : ""}
@@ -29,7 +27,7 @@ export const CourseUpdateBanner = ({ course }: { course: CourseDetail }) => {
         in this playlist since you added it.
       </span>
       <Button type="primary" loading={update.isPending} onClick={() => update.mutate([course])}>
-        Add {n} to course
+        Add {n === 1 ? "it" : "them"}
       </Button>
     </div>
   )

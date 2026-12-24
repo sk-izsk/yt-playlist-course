@@ -38,3 +38,6 @@ export const displayId = (id: string) => id.split("-")[0]
 
 export const watchUrl = (videoId: string, atSec = 0) =>
   `https://www.youtube.com/watch?v=${videoId}${atSec ? `&t=${Math.floor(atSec)}s` : ""}`
+
+/** 320×180, without the black bars of the bigger default thumbnails. */
+export const thumbUrl = (videoId: string) => `https://i.ytimg.com/vi/${videoId}/mqdefault.jpg`

@@ -1,14 +1,17 @@
 import type { CSSProperties } from "react"
 
-/** The network's line colours. Saturated enough to read on white and on the dark "night map". */
+/**
+ * Course colours. "Line" is the database column name (courses.line); its order is stored data, so never reorder.
+ * All of them carry white text (lines.check.ts measures it).
+ */
 export const LINES = [
-  { name: "Red", hex: "#E8483B" },
-  { name: "Green", hex: "#1F9D55" },
-  { name: "Blue", hex: "#2563EB" },
-  { name: "Amber", hex: "#E39A0B" },
-  { name: "Violet", hex: "#7C3AED" },
-  { name: "Teal", hex: "#0E9AA7" },
-  { name: "Magenta", hex: "#D6409F" },
+  { name: "Brick", hex: "#c93a1e" },
+  { name: "Teal", hex: "#00776a" },
+  { name: "Blue", hex: "#1464c8" },
+  { name: "Indigo", hex: "#4b32e6" },
+  { name: "Purple", hex: "#8a35c4" },
+  { name: "Green", hex: "#3f7a12" },
+  { name: "Berry", hex: "#b01e6a" },
 ] as const
 
 export type Line = (typeof LINES)[number]
@@ -37,15 +40,11 @@ export const pickLine = (token: string, used: number[]): number => {
   return counts[preferred] === least ? preferred : counts.indexOf(least)
 }
 
-/** Two-letter line code from the title, like a metro roundel ("System Design" → "SD"). */
-export const lineCode = (title: string) => {
-  const words = title
-    .replace(/[^\p{L}\p{N}\s]/gu, " ")
-    .split(/\s+/)
-    .filter(Boolean)
-  const code = words.length > 1 ? words[0][0] + words[1][0] : (words[0] ?? "?").slice(0, 2)
-  return code.toUpperCase()
+/** Spread on a container: --route fills with white text on it, --route-text is the colour as text on paper. */
+export const routeStyle = (line: number) => {
+  const { hex } = lineFor(line)
+  return {
+    "--route": hex,
+    "--route-text": `light-dark(${hex}, color-mix(in srgb, ${hex} 45%, #fff))`,
+  } as CSSProperties
 }
-
-/** Spread on a container so everything inside can use var(--route). */
-export const routeStyle = (line: number) => ({ "--route": lineFor(line).hex }) as CSSProperties

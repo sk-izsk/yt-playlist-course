@@ -2,19 +2,16 @@ import Link from "next/link"
 import { Logo } from "./Logo"
 import { NavActions } from "./NavActions"
 import styles from "./NavBar.module.css"
+import { SideCourses } from "./SideCourses"
 
+/** The desk: a column with your courses on wide screens, a plain top bar on phones. */
 export const NavBar = () => (
-  <header className={styles.wrap}>
-    <nav className={styles.bar} aria-label="Main">
-      <Link href="/" className={styles.logo}>
-        <Logo />
-        Tubewise
-      </Link>
-      <div className={styles.links}>
-        <Link href="/#courses">Library</Link>
-        <Link href="/#how">How it works</Link>
-      </div>
-      <NavActions />
-    </nav>
+  <header className={styles.desk} data-chrome>
+    <Link href="/" className={styles.logo}>
+      <Logo />
+      Tubewise
+    </Link>
+    <SideCourses />
+    <NavActions />
   </header>
 )

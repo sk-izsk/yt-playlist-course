@@ -39,7 +39,7 @@ export const useBulkDelete = () => {
         key: "bulk-delete",
         type: failed ? "warning" : "success",
         content: failed
-          ? `Deleted ${ok}, ${failed} failed — they're back in the list`
+          ? `Deleted ${ok}, ${failed} failed. They're back in the list`
           : `Deleted ${plural(ok, "course")}`,
       })
     },
@@ -85,7 +85,7 @@ export const useBulkAdd = () => {
       message.open({
         key: "bulk-add",
         type: failures.length ? "warning" : "success",
-        content: parts.filter(Boolean).join(" · "),
+        content: parts.filter(Boolean).join(", "),
         duration: 5,
       })
     },

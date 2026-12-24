@@ -1,0 +1,36 @@
+.crumbs ol {
+  display: flex;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  font-weight: 600;
+  list-style: none;
+}
+
+.crumbs li {
+  flex: none;
+}
+
+.crumbs li:first-child {
+  flex: 0 1 auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.crumbs li + li::before {
+  content: "/";
+  margin-right: 10px;
+  color: var(--ink-soft);
+  font-weight: 400;
+}
+
+.crumbs a,
+.crumbs a:hover {
+  color: var(--route-text);
+}
+
+.crumbs a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

@@ -31,7 +31,7 @@ export const MarkdownView = ({ children, onSeek, compact }: Props) => {
         if (t && onSeek) {
           return (
             <button type="button" className={`${styles.stamp} mono`} onClick={() => onSeek(Number(t[1]))}>
-              ▶ {label}
+              {label}
             </button>
           )
         }

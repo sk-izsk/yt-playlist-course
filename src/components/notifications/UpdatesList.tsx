@@ -17,10 +17,10 @@ export const UpdatesList = ({ courses, onNavigate }: { courses: CourseSummary[];
   return (
     <section className={styles.section}>
       <header className={styles.head}>
-        <h3>Updates available</h3>
+        <h3>New videos</h3>
         {waiting.length > 1 && (
           <Button size="small" type="primary" loading={update.isPending} onClick={() => update.mutate(waiting)}>
-            Update all
+            Add all
           </Button>
         )}
         <Button size="small" icon={<SyncOutlined spin={checkAll.isPending} />} onClick={() => checkAll.mutate(courses)}>
@@ -34,7 +34,7 @@ export const UpdatesList = ({ courses, onNavigate }: { courses: CourseSummary[];
           <Link href={`/courses/${c.token}`} onClick={onNavigate} className={styles.updateTitle}>
             {c.title}
           </Link>
-          <span className={styles.updateCount}>+{c.availableUpdates} new</span>
+          <span className={styles.updateCount}>{c.availableUpdates} new</span>
           <Button
             size="small"
             type="primary"
@@ -42,7 +42,7 @@ export const UpdatesList = ({ courses, onNavigate }: { courses: CourseSummary[];
             disabled={update.isPending}
             onClick={() => update.mutate([c])}
           >
-            Update
+            Add
           </Button>
         </div>
       ))}

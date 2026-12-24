@@ -32,7 +32,7 @@ export const useAutoSync = () => {
         results.forEach((r) => qc.invalidateQueries({ queryKey: qk.course(r.token) }))
         notification.info({
           title: "New videos available",
-          description: `${results.map((r) => `${r.title}: +${r.available}`).join(" · ")} — open the 🔔 to update`,
+          description: `${results.map((r) => `${r.title}: ${r.available} new`).join(", ")}. Open Alerts to add them.`,
           duration: 8,
         })
       })

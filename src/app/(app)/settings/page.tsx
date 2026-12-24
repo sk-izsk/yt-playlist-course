@@ -1,19 +1,34 @@
 "use client"
 
-import { AgentTokens } from "@/components/settings/AgentTokens"
+import { useState } from "react"
+import { ConnectAgent } from "@/components/settings/ConnectAgent"
 import { DataSource } from "@/components/settings/DataSource"
+import styles from "@/components/settings/settings.module.css"
 import { TrashList } from "@/components/settings/TrashList"
 
-const SettingsPage = () => (
-  <div style={{ width: "min(760px, 100% - 32px)", margin: "40px auto" }}>
-    <h1 style={{ fontSize: 28, fontWeight: 600, letterSpacing: "-0.02em", margin: "0 0 8px" }}>Settings</h1>
-    <h2 style={{ fontSize: 18, fontWeight: 600, margin: "24px 0 12px" }}>Agent tokens</h2>
-    <AgentTokens />
-    <h2 style={{ fontSize: 18, fontWeight: 600, margin: "40px 0 12px" }}>Data source</h2>
-    <DataSource />
-    <h2 style={{ fontSize: 18, fontWeight: 600, margin: "40px 0 12px" }}>Trash</h2>
-    <TrashList />
-  </div>
-)
+const SECTIONS = [
+  { name: "Agent and MCP", body: <ConnectAgent /> },
+  { name: "Data source", body: <DataSource /> },
+  { name: "Trash", body: <TrashList /> },
+]
+
+const SettingsPage = () => {
+  const [open, setOpen] = useState(0)
+  return (
+    <div className={`container ${styles.page}`}>
+      <h1>Settings</h1>
+      <div className={styles.layout}>
+        <nav className={styles.nav} aria-label="Settings">
+          {SECTIONS.map((s, i) => (
+            <button key={s.name} type="button" aria-current={i === open} onClick={() => setOpen(i)}>
+              {s.name}
+            </button>
+          ))}
+        </nav>
+        {SECTIONS[open].body}
+      </div>
+    </div>
+  )
+}
 
 export default SettingsPage

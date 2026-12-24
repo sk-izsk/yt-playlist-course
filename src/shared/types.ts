@@ -21,8 +21,10 @@ export interface CourseSummary {
   /** New playlist videos detected but not added yet. */
   availableUpdates: number
   pinned: boolean
+  /** First unfinished lesson: "next up" on the home page. Null for visitors and finished courses. */
+  nextLesson: Pick<LessonRow, "token" | "position" | "title" | "durationSec"> | null
   lastSyncedAt: number | null
-  /** Line colour index (shared/lines.ts), stored so courses don't share a colour. */
+  /** Course colour index (shared/lines.ts), stored so courses don't share a colour. */
   line: number
 }
 

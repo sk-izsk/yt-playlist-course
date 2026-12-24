@@ -1,4 +1,3 @@
-import { CaretRightOutlined } from "@ant-design/icons"
 import { Button } from "antd"
 import { clock } from "@/shared/format"
 import type { QuizItem } from "@/shared/types"
@@ -31,7 +30,7 @@ export const QuizQuestion = ({ index, total, item: q, chosen, onChoose, seek }: 
 
   return (
     <div className={styles.question}>
-      <span className={`${styles.qMeta} mono`}>
+      <span className={styles.qMeta}>
         Question {index + 1} of {total}
       </span>
       <h3>{q.question}</h3>
@@ -56,8 +55,8 @@ export const QuizQuestion = ({ index, total, item: q, chosen, onChoose, seek }: 
             {wrong ? "Not quite." : "Correct."} {q.explanation}
           </span>
           {wrong && q.atSec != null && (
-            <Button type="primary" size="small" icon={<CaretRightOutlined />} onClick={() => seek(q.atSec!)}>
-              Replay {clock(q.atSec)} that explains it
+            <Button type="primary" onClick={() => seek(q.atSec!)}>
+              Rewind to {clock(q.atSec)}
             </Button>
           )}
         </div>

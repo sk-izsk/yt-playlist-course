@@ -1,13 +1,12 @@
 "use client"
 
-import { CompressOutlined, ExpandOutlined, QuestionCircleOutlined } from "@ant-design/icons"
-import { Button, Popover, Segmented, Switch } from "antd"
+import { Popover, Segmented, Switch } from "antd"
 import { SHORTCUTS } from "@/client/hooks/usePlayerShortcuts"
 import { SPEEDS, usePrefs } from "@/client/store/prefs"
-import styles from "./lesson.module.css"
+import styles from "./deck.module.css"
 
 const Keys = () => (
-  <table className={styles.keys}>
+  <table className={styles.shortcuts}>
     <tbody>
       {SHORTCUTS.map(([k, what]) => (
         <tr key={k}>
@@ -21,33 +20,26 @@ const Keys = () => (
   </table>
 )
 
-/** Speed, auto-next and theater mode, remembered across lessons. */
+/** Speed and auto-next (remembered across lessons) and the shortcut list. */
 export const PlayerBar = () => {
-  const { speed, setSpeed, autoNext, setAutoNext, theater, toggleTheater } = usePrefs()
+  const { speed, setSpeed, autoNext, setAutoNext } = usePrefs()
   return (
-    <div className={styles.playerBar}>
+    <div className={styles.bar}>
       <Segmented
-        size="small"
         value={speed}
         onChange={(v) => setSpeed(Number(v))}
         options={SPEEDS.map((s) => ({ value: s, label: `${s}×` }))}
         aria-label="Playback speed"
+        className={styles.speeds}
       />
       <label className={styles.autoNext}>
         <Switch size="small" checked={autoNext} onChange={setAutoNext} />
         Auto-next
       </label>
-      <span className={styles.spacer} />
-      <Button
-        size="small"
-        type="text"
-        icon={theater ? <CompressOutlined /> : <ExpandOutlined />}
-        onClick={toggleTheater}
-      >
-        {theater ? "Default view" : "Theater"}
-      </Button>
-      <Popover content={<Keys />} title="Keyboard shortcuts" trigger="click" placement="bottomRight">
-        <Button size="small" type="text" icon={<QuestionCircleOutlined />} aria-label="Keyboard shortcuts" />
+      <Popover content={<Keys />} title="Keyboard shortcuts" trigger="click" placement="topRight">
+        <button type="button" className={`${styles.textKey} ${styles.help}`}>
+          Shortcuts
+        </button>
       </Popover>
     </div>
   )

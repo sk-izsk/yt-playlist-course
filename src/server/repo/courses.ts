@@ -16,6 +16,10 @@ const stats = {
   newCount: num(sql`count(*) filter (where ${lessons.isNew})`),
   pendingNotes: num(sql`count(${lessons.id}) filter (where ${lessons.summary} is null)`),
   transcriptsPending: num(sql`count(*) filter (where ${lessons.transcriptStatus} = 'pending')`),
+  // Aggregated here rather than one more query per course.
+  nextLesson: sql<CourseSummary["nextLesson"]>`json_agg(json_build_object(
+    'token', ${lessons.token}, 'position', ${lessons.position}, 'title', ${lessons.title}, 'durationSec', ${lessons.durationSec}
+  ) order by ${lessons.position}) filter (where ${lessons.id} is not null and ${lessons.completedAt} is null) -> 0`,
 }
 
 const summaryQuery = () =>
@@ -57,6 +61,7 @@ const anonymous = <T extends CourseSummary>(c: T): T => ({
   availableUpdates: 0,
   lastSyncedAt: null,
   pinned: false,
+  nextLesson: null,
 })
 
 const anonymousDetail = (d: CourseDetail): CourseDetail => ({

@@ -2,20 +2,18 @@
 
 import { PushpinFilled } from "@ant-design/icons"
 import Link from "next/link"
-import { humanDuration } from "@/shared/format"
 import { routeStyle } from "@/shared/lines"
 import type { CourseSummary } from "@/shared/types"
-import { LineBadge } from "../../common/LineBadge"
-import { RouteBar } from "../../common/RouteBar"
+import { ProgressBar } from "../../common/ProgressBar"
 import { UpdateChip } from "../../common/UpdateChip"
+import { CourseFacts } from "./CourseFacts"
 import { CourseMenu } from "./CourseMenu"
 import { DragHandle } from "./DragHandle"
 import { SelectMark, useSelectableClick } from "./SelectMark"
 import type { HandleProps } from "./SortableItem"
-import { TranscriptBadge } from "./TranscriptBadge"
 import styles from "./library.module.css"
 
-/** Compact list view row: handle, line badge, title and route, menu. */
+/** Compact list view row: handle, thumbnail, title and progress, menu. */
 export const CourseListRow = ({ course: c, handle }: { course: CourseSummary; handle: HandleProps | null }) => {
   const { selecting, selected, onClick } = useSelectableClick(c.token)
 
@@ -23,30 +21,19 @@ export const CourseListRow = ({ course: c, handle }: { course: CourseSummary; ha
     <div className={styles.row} data-selected={selected} style={routeStyle(c.line)}>
       {selecting ? <SelectMark token={c.token} /> : <DragHandle handle={handle} />}
       <Link href={`/courses/${c.token}`} className={styles.rowLink} onClick={onClick} draggable={false}>
-        <LineBadge title={c.title} />
+        <img src={c.thumbnail} alt="" className={styles.rowCover} draggable={false} />
         <div className={styles.rowBody}>
           <span className={styles.rowTitle}>
             {c.pinned && <PushpinFilled className={styles.pin} aria-label="Pinned" />}
             {c.title}
-            {c.newCount > 0 && <span className={styles.newPill}>{c.newCount} unseen</span>}
           </span>
-          <span className={styles.rowMeta}>
-            <span>{c.channel}</span>
-            <span className="mono">{humanDuration(c.totalSec)}</span>
-            <span>{c.lessonCount} lessons</span>
-          </span>
-          <span className={styles.rowBadges}>
-            <UpdateChip course={c} />
-            <TranscriptBadge course={c} variant="row" />
-          </span>
+          <CourseFacts course={c} />
         </div>
         <div className={styles.rowProgress}>
-          <RouteBar done={c.completedCount} total={c.lessonCount} maxStops={7} />
-          <span className="mono">
-            {c.completedCount}/{c.lessonCount}
-          </span>
+          <ProgressBar done={c.completedCount} total={c.lessonCount} />
         </div>
       </Link>
+      <UpdateChip course={c} />
       {!selecting && <CourseMenu course={c} />}
     </div>
   )

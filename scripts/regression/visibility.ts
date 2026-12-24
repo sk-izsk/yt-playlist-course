@@ -20,6 +20,17 @@ export const checkVisibility = async () => {
   await pool.query("update courses set demo=true where id=$1", [course.id])
   assert(await lessonContext(lesson.token, null))
   assert(await lessonContext(lesson.token, demo))
+  await pool.query("insert into notes(lesson_id,at_sec,text,created_at) values($1,1,'private',1)", [lesson.id])
+  assert.equal((await getLessonDetail(lesson.token, null))?.notes.length, 0, "Personal notes never reach visitors")
+  assert.equal((await getLessonDetail(lesson.token, demo))?.notes.length, 0)
+  assert.equal((await getLessonDetail(lesson.token, OWNER))?.notes.length, 1)
+
+  const summaryFor = async (user: typeof OWNER | null) =>
+    (await listCourses(user)).find((c) => c.token === course.token)
+  assert.equal((await summaryFor(OWNER))?.nextLesson?.token, lesson.token)
+  assert.equal((await summaryFor(null))?.nextLesson, null, "Visitors can't read progress from the next lesson")
+  await pool.query("update lessons set completed_at=1 where id=$1", [lesson.id])
+  assert.notEqual((await summaryFor(OWNER))?.nextLesson?.token, lesson.token, "Next up skips finished lessons")
 
   await saveTranscript(lesson.id, "ok", { lang: "en", segments: [[1, "usable"]] })
   assert(await getTranscript(lesson.id))

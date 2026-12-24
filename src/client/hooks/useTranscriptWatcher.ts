@@ -23,7 +23,7 @@ export const useTranscriptWatcher = () => {
       }
       notification.success({
         title: "Transcripts ready",
-        description: `${c.title} — ${c.lessonCount} lessons. Copy the course id from its card and ask your agent to fill notes (${displayId(c.token)}).`,
+        description: `${c.title}, ${c.lessonCount} lessons. Copy the course id from its menu and ask your agent to fill notes (${displayId(c.token)}).`,
         duration: 10,
       })
     }

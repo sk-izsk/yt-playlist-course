@@ -42,3 +42,13 @@ export const todayIndex = (days: PlanDay[]) => {
   const i = days.findIndex((d) => !d.done)
   return i === -1 ? Math.max(0, days.length - 1) : i
 }
+
+/** The calendar day `offset` days from now, in the viewer's own words: "Saturday", "26 December". */
+export const dayDate = (offset: number) => {
+  const now = new Date()
+  const day = new Date(now.getFullYear(), now.getMonth(), now.getDate() + offset)
+  return {
+    weekday: offset === 1 ? "Tomorrow" : day.toLocaleDateString(undefined, { weekday: "long" }),
+    date: day.toLocaleDateString(undefined, { day: "numeric", month: "long" }),
+  }
+}

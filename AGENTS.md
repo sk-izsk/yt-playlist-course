@@ -59,7 +59,7 @@ drizzle/                generated SQL migrations (drizzle-kit)
     youtube/            youtubei.js (playlist/video/chapters) + youtube-transcript-plus
     http.ts             handle(): errors → { error } JSON; unexpected ones are logged to the events feed
   client/               browser-side: api.ts (ky), hooks/, store/ (zustand: prefs, selection), lib/
-  components/           common/ home/ home/library/ course/ lesson/ notifications/ layout/
+  components/           common/ home/ home/library/ course/ lesson/ player/ notifications/ layout/
   shared/               types.ts (DTOs), content-schema.ts (zod), format.ts, links.ts
 scripts/agent/          the CLI agents use (index.ts, show.ts)
 ```
@@ -76,7 +76,7 @@ Data flow: component → hook (TanStack Query) → `client/api.ts` (ky) → `app
 - **Transcripts run in-process.** Stopping the server mid-load leaves lessons `pending`. `POST /api/sync` (called on app open) resumes them, and the loop stops if its course gets deleted.
 - **New videos are detect-then-add.** `check-updates` only counts them (`courses.available_updates` drives the "+N new" chip, banner and bell), and `sync-course` actually adds them.
 - **Ids:** every course and lesson has a full **UUID v4**. The UI *shows* only the part before the first dash (`displayId()`), and every copy action copies the full UUID.
-- Verify UI changes in the browser, not just with tsc. The look is the **Transit** system: Geist / Geist Mono, ink on cool white (dark = night map), and each course is a "line" whose colour is stored in `courses.line` (picked once on import by `pickLine` in `shared/lines.ts` so courses don't clash; exposed as `--route`). Progress is drawn as metro stops (`RouteBar`). Never reuse courseit.xyz styling.
+- Verify UI changes in the browser, not just with tsc. The look is the **desk** system: Schibsted Grotesk, a yellow sidebar with the draggable course list, and course pages flooded with the course's own colour, on white (dark = night). The colour is stored in `courses.line` (picked once on import by `pickLine` in `shared/lines.ts` so courses don't clash; `routeStyle` exposes it as `--route`, and as `--route-text` for text on the page background). A course page is a route map with one stop per day (`client/lib/route-map.ts`). One YouTube player lives in `components/player/PlayerProvider.tsx`, above the pages: it docks into the lesson page, or into the corner elsewhere, so navigating must never remount its iframe. Every action also has a plain button; nothing may need dragging. Theater mode must keep fitting the window, on phones too. Never reuse courseit.xyz styling.
 - The app is named **Tubewise**; `~/.courseit/` and the `courseit-prefs` storage key keep the old name on purpose, because renaming them orphans existing data.
 
 ---
