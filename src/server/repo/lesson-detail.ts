@@ -21,7 +21,7 @@ export const getLessonDetail = async (token: string, user: AuthUser | null): Pro
     lessonsOfCourse(lesson.courseId),
     practiceOf(lesson.id),
     quizOf(lesson.id),
-    notesOf(lesson.id),
+    isOwner(user) ? notesOf(lesson.id) : [], // personal notes stay personal, even on a public course
   ])
   const idx = siblings.findIndex((l) => l.id === lesson.id)
 

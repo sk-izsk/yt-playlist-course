@@ -1,4 +1,4 @@
-import { handle, handleRead, notFound, readJson } from "@/server/http"
+import { chosenSource, handle, handleRead, notFound, readJson } from "@/server/http"
 import { setPinned } from "@/server/repo/course-order"
 import { deleteCourse, findCourse, getCourseDetail, markCourseSeen } from "@/server/repo/courses"
 
@@ -13,8 +13,8 @@ export const GET = async (_: Request, ctx: Ctx) => {
     if (!detail) {
       throw notFound("Course")
     }
-    // Badges show on this visit, then clear for the next one (only the owner's visit counts).
-    if (user && detail.newCount) {
+    // Badges show on this visit, then clear for the next one (only the owner's visit counts, and the backup is read-only).
+    if (user?.role === "owner" && detail.newCount && (await chosenSource()) === "live") {
       await markCourseSeen((await findCourse(token))!.id)
     }
     return detail

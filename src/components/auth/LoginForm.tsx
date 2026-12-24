@@ -5,16 +5,13 @@ import Link from "next/link"
 import { useEffect, useState } from "react"
 import { api, errorMessage } from "@/client/api"
 import { useSession } from "@/client/hooks/useSession"
+import { safeNext } from "@/shared/safe-next"
 import { Logo } from "../layout/Logo"
 import styles from "./LoginForm.module.css"
 
 type Fields = { username: string; password: string }
 
-/** Only same-site paths, so ?next= can't bounce you to another origin after login. */
-const safeNext = () => {
-  const next = new URLSearchParams(window.location.search).get("next") ?? "/"
-  return next.startsWith("/") && !next.startsWith("//") ? next : "/"
-}
+const nextPath = () => safeNext(new URLSearchParams(window.location.search).get("next"), window.location.origin)
 
 export const LoginForm = () => {
   const [error, setError] = useState<string | null>(null)
@@ -25,7 +22,7 @@ export const LoginForm = () => {
   // (an expired access token refreshes through /me) from a dead cookie, which must still reach this form.
   useEffect(() => {
     if (user) {
-      window.location.replace(safeNext())
+      window.location.replace(nextPath())
     }
   }, [user])
 
@@ -35,7 +32,7 @@ export const LoginForm = () => {
     try {
       await api.login(username, password)
       // Full load, not router.push: the proxy and every query should see the new cookies.
-      window.location.assign(safeNext())
+      window.location.assign(nextPath())
     } catch (err) {
       setError(await errorMessage(err))
       setBusy(false)

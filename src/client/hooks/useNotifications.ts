@@ -7,8 +7,8 @@ export const useNotifications = () =>
   useQuery({
     queryKey: qk.notifications,
     queryFn: api.notifications,
-    refetchInterval: 15_000,
-    refetchIntervalInBackground: true,
+    // Not in background tabs: every poll keeps the database awake, which is what Neon bills for.
+    refetchInterval: 60_000,
   })
 
 export const useNotificationActions = () => {

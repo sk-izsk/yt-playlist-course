@@ -1,7 +1,6 @@
 import { APIError, AuthenticationError, RateLimitError } from "@anthropic-ai/sdk"
-import { NextResponse } from "next/server"
 import { optionalUser } from "@/server/auth/require-user"
-import { HttpError, notFound, readJson } from "@/server/http"
+import { errorResponse, HttpError, notFound, readJson } from "@/server/http"
 import { lessonContext } from "@/server/services/agent-context"
 import { lessonMaterial, streamAnswer, takeQuota, tutorEnabled, type Turn } from "@/server/services/tutor"
 
@@ -46,8 +45,8 @@ export const POST = async (req: Request, ctx: RouteContext<"/api/lessons/[token]
       throw new HttpError(503, "The AI tutor is off. Add ANTHROPIC_API_KEY to turn it on.")
     }
     const user = await optionalUser()
-    const { question, history } = await readJson<{ question?: string; history?: unknown }>(req)
-    if (!question?.trim()) {
+    const { question, history } = await readJson<{ question?: unknown; history?: unknown }>(req)
+    if (typeof question !== "string" || !question.trim()) {
       throw new HttpError(400, "Ask a question first")
     }
     const context = await lessonContext(token, user, "compact")
@@ -90,7 +89,6 @@ export const POST = async (req: Request, ctx: RouteContext<"/api/lessons/[token]
       headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store" },
     })
   } catch (err) {
-    const status = err instanceof HttpError ? err.status : 400
-    return NextResponse.json({ error: (err as Error).message }, { status })
+    return errorResponse(err)
   }
 }

@@ -40,7 +40,7 @@ const PracticeCard = ({ item: p }: { item: PracticeItem }) => {
     <div className={styles.problem} data-level={p.difficulty}>
       <div className={styles.problemHead}>
         <strong>{p.title}</strong>
-        {p.url && (
+        {p.url && /^https?:/i.test(p.url) && (
           <a href={p.url} target="_blank" rel="noreferrer">
             Solve <ExportOutlined />
           </a>

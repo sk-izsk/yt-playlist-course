@@ -10,24 +10,37 @@ import { addEvent } from "./repo/events"
 
 export { HttpError, notFound } from "./http-error"
 
+// The feed is for the owner to read, and anyone can call the public routes: one row per message every 10 minutes.
+const FEED_EVERY_MS = 10 * 60_000
+const lastFeed = new Map<string, number>()
+
+/** Turns any thrown error into `{ error }` JSON that is safe to show to the public. */
+export const errorResponse = async (err: unknown) => {
+  // Expected rejections (bad input, 401, 404, 422) are HttpErrors and their messages are written for users.
+  if (err instanceof HttpError) {
+    return NextResponse.json({ error: err.message }, { status: err.status })
+  }
+  // Anything else is a real failure: details (SQL, params, stack) go to the server log and the owner's
+  // notification feed, never to the browser, which is public now.
+  console.error("[api]", err)
+  const message = (err as Error).message ?? String(err)
+  const body = message.split("\nparams:")[0] // drizzle appends the caller's own input: every message would be new
+  if (Date.now() - (lastFeed.get(body) ?? 0) > FEED_EVERY_MS) {
+    if (lastFeed.size > 100) {
+      lastFeed.clear()
+    }
+    lastFeed.set(body, Date.now())
+    await addEvent({ kind: "error", title: "Something failed on the server", body })
+  }
+  return NextResponse.json({ error: "Something went wrong on the server. Try again." }, { status: 500 })
+}
+
 /** Wraps a handler so thrown errors become `{ error }` JSON instead of an HTML 500 page. No auth: login/refresh only. */
 export const handlePublic = async <T>(fn: () => T | Promise<T>, status = 200) => {
   try {
     return NextResponse.json(await fn(), { status })
   } catch (err) {
-    // Expected rejections (bad input, 401, 404, 422) are HttpErrors and their messages are written for users.
-    if (err instanceof HttpError) {
-      return NextResponse.json({ error: err.message }, { status: err.status })
-    }
-    // Anything else is a real failure: details (SQL, params, stack) go to the server log and the owner's
-    // notification feed, never to the browser, which is public now.
-    console.error("[api]", err)
-    await addEvent({
-      kind: "error",
-      title: "Something failed on the server",
-      body: (err as Error).message ?? String(err),
-    })
-    return NextResponse.json({ error: "Something went wrong on the server. Try again." }, { status: 500 })
+    return errorResponse(err)
   }
 }
 

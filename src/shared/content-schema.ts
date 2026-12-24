@@ -5,7 +5,7 @@ const practiceItem = z.object({
   title: z.string().min(1),
   prompt: z.string().min(1),
   hint: z.string().optional(),
-  url: z.url().optional(),
+  url: z.url({ protocol: /^https?$/ }).optional(), // it becomes a link: never javascript:
 })
 
 const quizItem = z
