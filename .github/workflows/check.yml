@@ -17,6 +17,6 @@ jobs:
           node-version: 24
       - uses: oven-sh/setup-bun@v2
         with:
-          bun-version: 1.3.14 # newer versions want to rewrite bun.lock; bump both together
+          bun-version: 1.5.0 # keep in step with local bun: another version may want to rewrite bun.lock
       - run: bun install --frozen-lockfile
       - run: make check
