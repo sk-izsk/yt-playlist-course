@@ -20,4 +20,8 @@ export const draftsFromVideo = (video: RemoteVideo, chapters: RemoteChapter[]): 
   })
 }
 
-export const draftsFromPlaylist = (videos: RemoteVideo[]): LessonDraft[] => videos.map((v) => ({ ...v }))
+/** One lesson per video: a playlist can list the same video twice, and the database allows it only once per course. */
+export const draftsFromPlaylist = (videos: RemoteVideo[]): LessonDraft[] => {
+  const seen = new Set<string>()
+  return videos.filter((v) => !seen.has(v.videoId) && seen.add(v.videoId)).map((v) => ({ ...v }))
+}
