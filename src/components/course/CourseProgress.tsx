@@ -34,8 +34,7 @@ export const CourseProgress = ({ course }: { course: CourseDetail }) => {
         <h2>{nextUp ? "Notes from your agent" : "Downloading transcripts"}</h2>
         {nextUp && (
           <p>
-            Tapes with a blank label still need notes. Tell Claude or Codex:{" "}
-            <b>Fill notes for course {displayId(course.token)}</b>
+            Some lessons still need notes. Tell Claude or Codex: <b>Fill notes for course {displayId(course.token)}</b>
           </p>
         )}
         {fetched < total && <Bar label="Transcripts" done={fetched} total={total} />}

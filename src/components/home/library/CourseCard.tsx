@@ -2,11 +2,10 @@
 
 import { PushpinFilled } from "@ant-design/icons"
 import Link from "next/link"
-import { courseTape } from "@/client/lib/course-tape"
+import { routeStyle } from "@/shared/lines"
 import type { CourseSummary } from "@/shared/types"
 import { ProgressBar } from "../../common/ProgressBar"
 import { UpdateChip } from "../../common/UpdateChip"
-import { Tape } from "../../tape/Tape"
 import { CourseFacts } from "./CourseFacts"
 import { CourseMenu } from "./CourseMenu"
 import { DragHandle } from "./DragHandle"
@@ -14,15 +13,15 @@ import { SelectMark, useSelectableClick } from "./SelectMark"
 import type { HandleProps } from "./SortableItem"
 import styles from "./library.module.css"
 
-/** Grid view: the course as a cassette with its YouTube thumbnail on the label. Tools sit outside the link. */
+/** Grid view: the YouTube thumbnail, what the course is and how far you are. Tools sit outside the link. */
 export const CourseCard = ({ course: c, handle }: { course: CourseSummary; handle: HandleProps | null }) => {
   const { selecting, selected, onClick } = useSelectableClick(c.token)
 
   return (
-    <div className={styles.cardBox}>
+    <div className={styles.cardBox} style={routeStyle(c.line)}>
       <div className={styles.card} data-selected={selected}>
         <Link href={`/courses/${c.token}`} className={styles.cardLink} onClick={onClick} draggable={false}>
-          <Tape {...courseTape(c)} sceneClass={styles.cardTape} />
+          <img src={c.thumbnail} alt="" className={styles.cover} draggable={false} />
           <div className={styles.cardBody}>
             <h3 className={styles.cardTitle}>
               {c.pinned && <PushpinFilled className={styles.pin} aria-label="Pinned" />}

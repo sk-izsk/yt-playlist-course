@@ -16,25 +16,12 @@
 /* ---------- headings ---------- */
 .md h1,
 .md h2 {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin: 1.8em 0 0.6em;
-  font-size: 28px;
-}
-
-.md h2::before {
-  content: "";
-  width: 4px;
-  height: 22px;
-  border-radius: 3px;
-  background: var(--route);
+  margin: 1.6em 0 0.5em;
+  font-size: 25px;
 }
 
 .md h2[data-key] {
-  padding: 10px 14px;
-  border-radius: 6px;
-  background: var(--tint);
+  color: var(--route-text);
 }
 
 .md h3 {
@@ -89,7 +76,7 @@
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: var(--route);
+  background: var(--route-text);
 }
 
 .md ol {

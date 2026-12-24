@@ -3,9 +3,10 @@ import { clearPos, readPos, resumeAt, savePos } from "../lib/resume"
 import { loadApi, type YTPlayer } from "../lib/youtube-api"
 
 interface Options {
-  videoId: string
+  /** Nothing is loaded without a video. */
+  videoId?: string
   /** Lesson UUID: resume position is saved per lesson. */
-  resumeKey: string
+  resumeKey?: string
   startSec?: number | null
   endSec?: number | null
   speed: number
@@ -45,6 +46,9 @@ export const useYouTubePlayer = ({ videoId, resumeKey, startSec, endSec, speed, 
   const autoplayRef = useLatest(autoplay)
 
   useEffect(() => {
+    if (!videoId || !resumeKey) {
+      return
+    }
     let cancelled = false
     let timer: ReturnType<typeof setInterval> | undefined
     loadApi().then((YT) => {

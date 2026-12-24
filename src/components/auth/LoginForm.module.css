@@ -3,10 +3,14 @@
   place-items: center;
   min-height: 100dvh;
   padding: 16px;
+  background: var(--signal);
 }
 
 .card {
-  width: min(400px, 100%);
+  width: min(440px, 100%);
+  padding: 28px;
+  border-radius: 12px;
+  background: var(--paper);
 }
 
 .brand,
@@ -15,14 +19,14 @@
   align-items: center;
   gap: 10px;
   color: var(--ink);
-  font:
-    400 24px/1 var(--font-hand),
-    cursive;
+  font-size: 23px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
 }
 
 .title {
-  margin: 4px 0 16px;
-  font-size: 40px;
+  margin: 28px 0 16px;
+  font-size: 36px;
 }
 
 .hint {

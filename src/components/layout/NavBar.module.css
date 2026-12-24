@@ -1,102 +1,133 @@
-/* Plain bar: the tapes below own the page. */
-.wrap {
+.shell {
+  display: flex;
+  min-height: 100dvh;
+}
+
+.page {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.page main {
+  flex: 1;
+}
+
+.desk {
   position: sticky;
   top: 0;
-  z-index: 50;
-  background: var(--paper);
-}
-
-.bar {
   display: flex;
-  align-items: center;
-  gap: 8px;
-  width: min(1200px, 100% - 32px);
-  height: 64px;
-  margin-inline: auto;
-}
-
-.logo {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-right: auto;
-  color: var(--ink) !important;
-  font:
-    400 24px/1 var(--font-hand),
-    cursive;
-}
-
-.links {
-  display: flex;
-  gap: 24px;
-  margin-right: 16px;
-  font-size: 16px;
-  font-weight: 500;
-}
-
-/* Explicit colours: antd's global link colour would otherwise paint nav text blue. */
-.links a {
+  flex: 0 0 292px;
+  flex-direction: column;
+  gap: 16px;
+  height: 100dvh;
+  padding: 20px 14px 14px;
+  background: var(--desk);
   color: var(--ink);
 }
 
-.links a:hover {
-  color: var(--accent);
+.desk :focus-visible {
+  outline-color: var(--ink);
 }
 
-.cta {
-  padding: 9px 16px;
-  border-radius: 4px;
+.logo,
+.logo:hover {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-inline: 8px;
+  color: var(--ink);
+  font-size: 23px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+
+/* ---------- actions under the courses ---------- */
+.actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px;
+}
+
+.cta,
+.cta:hover {
+  grid-column: 1 / -1;
+  margin-bottom: 6px;
+  padding: 11px 16px;
+  border-radius: 8px;
   background: var(--primary);
   color: var(--on-primary);
-  font-size: 16px;
   font-weight: 600;
-  transition: background 0.3s var(--ease);
+  text-align: center;
 }
 
 .cta:hover {
-  color: var(--on-primary);
   background: var(--primary-hover);
 }
 
 .action,
 .action:hover {
-  height: 42px;
-  padding: 0 12px;
+  min-height: 40px;
+  padding: 0 10px;
   border: 0;
-  border-radius: 4px;
+  border-radius: 8px;
   background: none;
   color: var(--ink);
   font: inherit;
   font-weight: 500;
-  line-height: 42px;
+  line-height: 40px;
+  text-align: left;
+  white-space: nowrap;
   cursor: pointer;
 }
 
 .action:hover {
-  background: var(--tint);
+  background: var(--desk-hover);
 }
 
-.desktop {
-  display: flex;
-  align-items: center;
-  gap: 2px;
-}
-
-.desktop .cta {
-  margin-left: 10px;
-}
-
-.cta {
-  white-space: nowrap;
+.backup {
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--warn-bg);
+  color: var(--warn-fg) !important;
+  font-size: 15px;
+  font-weight: 600;
 }
 
 .phoneOnly {
   display: none;
 }
 
-@media (max-width: 820px) {
-  .links,
-  .desktop,
+/* ---------- phones: a top bar ---------- */
+@media (max-width: 900px) {
+  .shell {
+    display: block;
+  }
+
+  .page {
+    min-height: calc(100dvh - 60px);
+  }
+
+  .desk {
+    z-index: 50;
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+    height: 60px;
+    padding: 0 8px;
+  }
+
+  .logo,
+  .logo:hover {
+    margin-right: auto;
+  }
+
+  .actions {
+    display: block;
+  }
+
+  .actions > :not(.bell),
   .desktopOnly {
     display: none;
   }

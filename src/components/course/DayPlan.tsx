@@ -1,87 +1,91 @@
 "use client"
 
-import { Segmented } from "antd"
+import { ConfigProvider, Segmented } from "antd"
 import Link from "next/link"
-import { useMemo, useState } from "react"
-import { splitIntoDays, todayIndex, WEEK } from "@/client/lib/plan"
+import { useMemo, useRef, useState } from "react"
+import { dayDate, splitIntoDays, todayIndex } from "@/client/lib/plan"
 import { DAILY_OPTIONS, usePrefs } from "@/client/store/prefs"
-import type { LessonRow as Lesson } from "@/shared/types"
-import { DayCard } from "./DayCard"
-import { DayRack } from "./DayRack"
-import { WeekSwitch } from "./WeekSwitch"
+import { onColorTheme } from "@/client/theme/antd-theme"
+import { humanDuration } from "@/shared/format"
+import type { CourseDetail } from "@/shared/types"
+import { CourseHeader } from "./CourseHeader"
+import { LessonRow } from "./LessonRow"
+import { NextDays } from "./NextDays"
+import { RouteMap } from "./RouteMap"
 import styles from "./course.module.css"
-import rack from "./rack.module.css"
 
-const DAY_MS = 86_400_000
-const finishDate = (daysLeft: number) =>
-  new Date(Date.now() + (daysLeft - 1) * DAY_MS).toLocaleDateString(undefined, { day: "numeric", month: "long" })
-
-/** The daily plan: one tape per day, a week of them at a time, with the picked day's lessons beside it. */
-export const DayPlan = ({ lessons }: { lessons: Lesson[] }) => {
+/** The course as a route with one stop a day; below it, the picked day's lessons and the days after. */
+export const DayPlan = ({ course }: { course: CourseDetail }) => {
   const { dailyMinutes, setDailyMinutes } = usePrefs()
-  const days = useMemo(() => splitIntoDays(lessons, dailyMinutes), [lessons, dailyMinutes])
+  const days = useMemo(() => splitIntoDays(course.lessons, dailyMinutes), [course.lessons, dailyMinutes])
   const today = todayIndex(days)
   const [picked, setPicked] = useState<number | null>(null)
-  const [side, setSide] = useState(0)
+  const list = useRef<HTMLElement>(null)
 
-  const pick = (day: number | null) => {
-    setPicked(day)
-    setSide(0)
-  }
-
-  const active = days[Math.min(picked ?? today, days.length - 1)]
-  if (!active) {
-    return null
-  }
-  const week = Math.floor(active.index / WEEK)
-  const start = active.lessons.find((l) => !l.completed) ?? active.lessons[0]
+  const day = days.at(Math.min(picked ?? today, days.length - 1))
+  const start = day?.lessons.find((l) => !l.completed) ?? day?.lessons[0]
   const left = days.filter((d) => !d.done).length
+  const date = day && day.index > today ? dayDate(day.index - today) : null
 
   return (
-    <section aria-labelledby="plan">
-      <div className={`container ${styles.planHead}`}>
-        <h2 id="plan">Your plan</h2>
-        <Segmented
-          value={dailyMinutes}
-          onChange={(v) => {
-            setDailyMinutes(Number(v))
-            pick(null)
-          }}
-          options={DAILY_OPTIONS.map((m) => ({ value: m, label: `${m} min` }))}
-          aria-label="Minutes a day"
-        />
-        <span className={styles.muted}>
-          One tape a day. {left ? `${left} to go, done by ${finishDate(left)}.` : "All of them finished."}
-        </span>
-      </div>
-      <div className={rack.stage}>
+    <>
+      <section className={styles.flood}>
         <div className="container">
-          <WeekSwitch
-            week={week}
-            weeks={Math.ceil(days.length / WEEK)}
-            today={today}
-            picked={active.index}
-            onPick={pick}
-          />
-          <DayRack
-            key={week}
-            days={days.slice(week * WEEK, (week + 1) * WEEK)}
-            picked={active.index}
-            today={today}
-            side={side}
-            onPick={(d) => d !== active.index && pick(d)}
-            onSide={setSide}
-          >
-            <Link href={`/lessons/${start.token}`} className={rack.play}>
-              Play this tape
-            </Link>
-            <button type="button" className={rack.ghost} onClick={() => setSide(1 - side)}>
-              Turn to side {side ? "A" : "B"}
-            </button>
-          </DayRack>
-          <DayCard day={active} isToday={active.index === today} side={side} onSide={setSide} next={days[today]} />
+          <ConfigProvider theme={onColorTheme}>
+            <CourseHeader course={course} />
+            {day && (
+              <div className={styles.plan}>
+                <h2>Your plan</h2>
+                <Segmented
+                  value={dailyMinutes}
+                  onChange={(v) => {
+                    setDailyMinutes(Number(v))
+                    setPicked(null)
+                  }}
+                  options={DAILY_OPTIONS.map((m) => ({ value: m, label: `${m} min` }))}
+                  aria-label="Minutes a day"
+                />
+                <span>
+                  {left
+                    ? `${left} day${left > 1 ? "s" : ""} to go. At this pace you finish on ${dayDate(left - 1).date}.`
+                    : "Every day finished."}
+                </span>
+              </div>
+            )}
+          </ConfigProvider>
+          {day && <RouteMap days={days} today={today} picked={day.index} onPick={setPicked} />}
         </div>
-      </div>
-    </section>
+      </section>
+      {day && start && (
+        <section className={`container ${styles.day}`} ref={list} aria-labelledby="day">
+          <header>
+            <h2 id="day">
+              {day.index === today && left > 0 ? "Today, day" : "Day"} {day.index + 1}
+            </h2>
+            <span>
+              {date && `${date.weekday} ${date.date}, `}
+              {day.lessons.length} lesson{day.lessons.length > 1 ? "s" : ""}, {humanDuration(day.totalSec)}
+            </span>
+            <Link href={`/lessons/${start.token}`} className={styles.main}>
+              {day.done ? "Watch again" : `Start day ${day.index + 1}`}
+            </Link>
+          </header>
+          <div key={day.index} className={styles.lessons}>
+            {day.lessons.map((l) => (
+              <LessonRow key={l.token} lesson={l} />
+            ))}
+          </div>
+          <NextDays
+            days={days.slice(day.index + 1, day.index + 7)}
+            today={today}
+            dailyMinutes={dailyMinutes}
+            onPick={(i) => {
+              setPicked(i)
+              list.current?.scrollIntoView({ block: "start" })
+            }}
+          />
+        </section>
+      )}
+    </>
   )
 }

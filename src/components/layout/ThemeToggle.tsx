@@ -12,7 +12,7 @@ export const ThemeToggle = ({ className }: { className: string }) => {
       aria-label={`Switch to ${other.toLowerCase()} mode`}
       onClick={toggleMode}
     >
-      {other}
+      {other} mode
     </button>
   )
 }

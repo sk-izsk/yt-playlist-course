@@ -1,0 +1,124 @@
+.map {
+  position: relative;
+}
+
+.map svg {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+}
+
+.map path {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 12;
+  stroke-linecap: round;
+}
+
+/* Once, on arrival: the road behind you draws itself and the thumbnail rides along it. */
+.map .behind {
+  animation: draw 1s cubic-bezier(0.5, 0, 0.2, 1) backwards;
+}
+
+@keyframes draw {
+  from {
+    stroke-dasharray: 0 99999;
+  }
+}
+
+.stop {
+  position: absolute;
+  z-index: 1;
+  width: 44px;
+  height: 44px;
+  margin: -22px 0 0 -22px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--dark);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.stop::before {
+  content: "";
+  position: absolute;
+  inset: 6px;
+  z-index: -1;
+  border-radius: 50%;
+  background: #fff;
+  transition: inset 0.15s;
+}
+
+.stop:hover::before {
+  inset: 2px;
+}
+
+.stop[data-done="true"] {
+  color: var(--route);
+}
+
+.stop[aria-pressed="true"] {
+  color: #fff;
+}
+
+.stop[aria-pressed="true"]::before {
+  inset: 0;
+  background: var(--dark);
+}
+
+.train {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 2;
+  width: 74px;
+  height: 42px;
+  overflow: hidden;
+  border: 4px solid #fff;
+  border-radius: 9px;
+  background: var(--dark);
+  pointer-events: none;
+  offset-anchor: 50% 152%; /* rides just above the stop, so the number stays readable */
+  offset-rotate: 0deg;
+  transition: offset-distance 0.9s cubic-bezier(0.5, 0, 0.2, 1);
+  animation: ride 1s cubic-bezier(0.5, 0, 0.2, 1) backwards;
+}
+
+@keyframes ride {
+  from {
+    offset-distance: 0;
+  }
+}
+
+.train img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.more {
+  min-height: 44px;
+  margin-top: 4px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
+@media (max-width: 760px) {
+  .train {
+    width: 58px;
+    height: 33px;
+    border-width: 3px;
+    offset-anchor: 50% 168%;
+  }
+}

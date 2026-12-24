@@ -5,12 +5,11 @@ import { ConnectAgent } from "@/components/settings/ConnectAgent"
 import { DataSource } from "@/components/settings/DataSource"
 import styles from "@/components/settings/settings.module.css"
 import { TrashList } from "@/components/settings/TrashList"
-import { routeStyle } from "@/shared/lines"
 
 const SECTIONS = [
-  { name: "Agent and MCP", line: 4, body: <ConnectAgent /> },
-  { name: "Data source", line: 1, body: <DataSource /> },
-  { name: "Trash", line: 0, body: <TrashList /> },
+  { name: "Agent and MCP", body: <ConnectAgent /> },
+  { name: "Data source", body: <DataSource /> },
+  { name: "Trash", body: <TrashList /> },
 ]
 
 const SettingsPage = () => {
@@ -21,13 +20,7 @@ const SettingsPage = () => {
       <div className={styles.layout}>
         <nav className={styles.nav} aria-label="Settings">
           {SECTIONS.map((s, i) => (
-            <button
-              key={s.name}
-              type="button"
-              aria-current={i === open}
-              style={routeStyle(s.line)}
-              onClick={() => setOpen(i)}
-            >
+            <button key={s.name} type="button" aria-current={i === open} onClick={() => setOpen(i)}>
               {s.name}
             </button>
           ))}

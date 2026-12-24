@@ -20,9 +20,9 @@ const Keys = () => (
   </table>
 )
 
-/** Speed and auto-next (remembered across lessons), theater and the shortcut list. */
-export const PlayerBar = ({ onTheater }: { onTheater: () => void }) => {
-  const { speed, setSpeed, autoNext, setAutoNext, theater } = usePrefs()
+/** Speed and auto-next (remembered across lessons) and the shortcut list. */
+export const PlayerBar = () => {
+  const { speed, setSpeed, autoNext, setAutoNext } = usePrefs()
   return (
     <div className={styles.bar}>
       <Segmented
@@ -41,14 +41,6 @@ export const PlayerBar = ({ onTheater }: { onTheater: () => void }) => {
           Shortcuts
         </button>
       </Popover>
-      <button
-        type="button"
-        className={`${styles.textKey} ${styles.theater}`}
-        aria-pressed={theater}
-        onClick={onTheater}
-      >
-        {theater ? "Exit theater" : "Theater"}
-      </button>
     </div>
   )
 }

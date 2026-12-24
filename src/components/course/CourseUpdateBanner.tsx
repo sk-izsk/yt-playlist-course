@@ -19,7 +19,7 @@ export const CourseUpdateBanner = ({ course }: { course: CourseDetail }) => {
     return null
   }
   return (
-    <div className={styles.updateBanner}>
+    <div className={styles.updateBanner} role="status">
       <span>
         <b>
           {n} new video{n > 1 ? "s" : ""}

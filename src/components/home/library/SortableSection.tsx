@@ -5,23 +5,25 @@ import { SortableContext } from "@dnd-kit/sortable"
 import type { DropHint } from "@/client/hooks/useLibraryDrag"
 import type { LibraryView } from "@/client/store/prefs"
 import type { CourseSummary } from "@/shared/types"
-import { CourseCard } from "./CourseCard"
-import { CourseListRow } from "./CourseListRow"
-import { SortableItem } from "./SortableItem"
+import type { ComponentType } from "react"
+import { SortableItem, type HandleProps } from "./SortableItem"
 import styles from "./library.module.css"
+
+export type CourseItem = ComponentType<{ course: CourseSummary; handle: HandleProps | null }>
 
 interface Props {
   id: "pinned" | "rest"
   title: string
   courses: CourseSummary[]
   view: LibraryView
+  item: CourseItem
   dragDisabled: boolean
   showEmpty: boolean
   hint: DropHint
 }
 
 /** Both sections share the library's drag context, including their empty drop targets. */
-export const SortableSection = ({ id, title, courses, view, dragDisabled, showEmpty, hint }: Props) => {
+export const SortableSection = ({ id, title, courses, view, item: Item, dragDisabled, showEmpty, hint }: Props) => {
   const { setNodeRef } = useDroppable({ id, disabled: dragDisabled, data: { empty: !courses.length } })
   const { over, active } = useDndContext()
   if (!courses.length && !showEmpty) {
@@ -30,7 +32,6 @@ export const SortableSection = ({ id, title, courses, view, dragDisabled, showEm
 
   const ids = courses.map((c) => c.token)
 
-  const Item = view === "grid" ? CourseCard : CourseListRow
   return (
     <section
       ref={setNodeRef}

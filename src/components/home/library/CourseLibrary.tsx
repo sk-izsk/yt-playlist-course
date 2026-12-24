@@ -8,6 +8,8 @@ import { filterCourses } from "@/client/lib/library"
 import { usePrefs } from "@/client/store/prefs"
 import { useSelection } from "@/client/store/selection"
 import { SectionHeading } from "../../common/SectionHeading"
+import { CourseCard } from "./CourseCard"
+import { CourseListRow } from "./CourseListRow"
 import { LibraryToolbar } from "./LibraryToolbar"
 import { SelectionBar } from "./SelectionBar"
 import { SortableLibrary } from "./SortableLibrary"
@@ -41,7 +43,12 @@ export const CourseLibrary = () => {
             <LibraryToolbar search={search} onSearch={setSearch} shown={visible.length} total={data.length} />
             {selecting && <SelectionBar visible={visible} />}
             {!visible.length && <Empty description={`No course matches "${query}"`} />}
-            <SortableLibrary courses={visible} view={view} disabled={dragDisabled} />
+            <SortableLibrary
+              courses={visible}
+              view={view}
+              item={view === "grid" ? CourseCard : CourseListRow}
+              disabled={dragDisabled}
+            />
           </>
         )}
       </LibrarySaveGate>

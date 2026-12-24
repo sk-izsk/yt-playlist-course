@@ -1,132 +1,47 @@
-/* The player: video and lesson list on top, the tape in its deck with the keys below. */
-.deck {
-  padding: 20px 0 14px;
-  background: var(--deck);
-  color: #fff;
-}
-
-.deck :focus-visible {
-  outline-color: var(--signal);
-}
-
-.inner {
-  width: min(1200px, 100% - 32px);
+/* ---------- watch on the left, read on the right ---------- */
+.page {
+  width: min(1320px, 100% - 2 * var(--gut));
   margin-inline: auto;
+  padding: 20px 0 48px;
 }
 
-.screen {
+.crumbs {
+  margin-bottom: 14px;
+}
+
+.two {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 320px;
-  gap: 20px;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  align-items: start;
+  gap: 44px;
+}
+
+.deck {
+  position: sticky;
+  top: 20px;
+  container-type: inline-size;
+}
+
+.read {
+  min-width: 0;
 }
 
 .video {
   aspect-ratio: 16 / 9;
-  overflow: hidden;
-  border-radius: 6px;
+  border-radius: 10px;
   background: #000;
-  view-transition-name: video;
-}
-
-/* ---------- lesson list ---------- */
-.side {
-  position: relative;
-}
-
-/* Out of flow, so the video sets the height and the list scrolls inside it. */
-.side > div {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  border-radius: 6px;
-  background: var(--paper);
-  color: var(--ink);
-}
-
-.side :focus-visible {
-  outline-color: var(--accent);
-  outline-offset: -3px;
-}
-
-.side h2 {
-  padding: 14px 18px 10px;
-  font-size: 24px;
-}
-
-.side h3 {
-  position: sticky;
-  top: 0;
-  z-index: 1;
-  padding: 10px 18px 6px;
-  background: var(--paper);
-  font-size: 18px;
-}
-
-.side ol {
-  position: relative;
-  flex: 1;
-  margin: 0;
-  padding: 0;
-  overflow-y: auto;
-  list-style: none;
-}
-
-.back {
-  padding: 14px 18px;
-  border-top: 1px solid var(--line);
-  font-weight: 600;
-}
-
-/* ---------- the deck ---------- */
-.bay {
-  display: grid;
-  grid-template-columns: 230px minmax(0, 1fr);
-  align-items: center;
-  gap: 8px 26px;
-  margin-top: 14px;
-}
-
-.slot {
-  position: relative;
-  display: grid;
-  place-items: center;
-  height: 154px;
-  overflow: hidden;
-  border-radius: 8px;
-  background: #101747;
-  box-shadow: inset 0 5px 14px #000a;
-}
-
-/* The glass door. */
-.slot::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: 8px;
-  background: linear-gradient(115deg, #fff3 0 18%, #fff0 18% 26%, #fff1 26% 32%, #fff0 32%);
-  box-shadow: inset 0 0 0 2px #ffffff40;
-  pointer-events: none;
-}
-
-.slotTape {
-  height: 100%;
-  aspect-ratio: auto;
-  animation: load 1s cubic-bezier(0.2, 1.1, 0.35, 1) backwards;
-}
-
-@keyframes load {
-  from {
-    transform: translateY(-190px) rotate(-14deg) scale(1.25);
-  }
 }
 
 /* ---------- seek bar ---------- */
+.panel {
+  margin-top: 8px;
+}
+
 .seek {
-  --track: linear-gradient(90deg, var(--signal) var(--p), #ffffff4d var(--p));
+  --track: linear-gradient(90deg, var(--route-text) var(--p), var(--line) var(--p));
+  display: block;
   width: 100%;
-  height: 32px;
+  height: 36px;
   margin: 0;
   appearance: none;
   background: none;
@@ -134,74 +49,89 @@
 }
 
 .seek::-webkit-slider-runnable-track {
-  height: 10px;
-  border-radius: 5px;
+  height: 8px;
+  border-radius: 4px;
   background: var(--track);
 }
 
 .seek::-moz-range-track {
-  height: 10px;
-  border-radius: 5px;
+  height: 8px;
+  border-radius: 4px;
   background: var(--track);
 }
 
 .seek::-webkit-slider-thumb {
   width: 22px;
   height: 22px;
-  margin-top: -6px;
-  border: 3px solid var(--dark);
+  margin-top: -7px;
+  border: 5px solid var(--route-text);
   border-radius: 50%;
   appearance: none;
+  background: #fff;
+}
+
+.seek::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border: 5px solid var(--route-text);
+  border-radius: 50%;
   background: #fff;
 }
 
 .times {
   display: flex;
   justify-content: space-between;
-  font-weight: 500;
+  font-size: 15px;
 }
 
 /* ---------- keys ---------- */
 .keys {
   display: flex;
-  gap: 4px;
+  gap: 6px;
   margin-top: 8px;
 }
 
 .keys > *,
 .keys > a:hover {
-  min-height: 48px;
-  padding: 0 18px;
+  min-height: 46px;
+  padding: 0 12px;
   border: 0;
-  border-radius: 4px;
-  background: var(--dark);
-  box-shadow: 0 5px 0 var(--deck-edge);
-  color: #fff;
+  border-radius: 8px;
+  background: var(--tint);
+  color: var(--ink);
   font: inherit;
-  font-weight: 600;
-  line-height: 48px;
+  font-weight: 500;
+  line-height: 46px;
   text-align: center;
   white-space: nowrap;
   cursor: pointer;
-  transition:
-    transform 0.08s,
-    box-shadow 0.08s;
+  transition: background 0.15s;
+}
+
+.keys > .theater {
+  margin-left: auto;
+  font-weight: 600;
+}
+
+.keys > :hover:not(:disabled) {
+  background: var(--line);
 }
 
 .keys > :disabled {
-  color: #ffffff80;
+  opacity: 0.45;
   cursor: default;
 }
 
-.keys > :active:not(:disabled) {
-  box-shadow: 0 1px 0 var(--deck-edge);
-  transform: translateY(4px);
+.keys > .playKey,
+.keys > .playKey:hover:not(:disabled) {
+  min-width: 96px;
+  background: var(--primary);
+  color: var(--on-primary);
+  font-weight: 700;
 }
 
-.keys > .playKey {
-  min-width: 96px;
-  background: var(--signal);
-  color: var(--dark);
+.keys > .playKey:hover:not(:disabled) {
+  background: var(--primary-hover);
 }
 
 /* ---------- speed, auto-next, theater ---------- */
@@ -209,58 +139,32 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px 20px;
-  margin-top: 14px;
+  gap: 8px 10px;
+  margin-top: 12px;
 }
 
 .bar .speeds {
-  background: #ffffff24;
-  color: #fff;
-}
-
-.bar .speeds :global(.ant-segmented-item) {
-  color: #fff;
-}
-
-.bar .speeds :global(.ant-segmented-item-selected) {
-  background: #fff;
-  color: var(--dark);
-}
-
-.bar .speeds :global(.ant-segmented-thumb) {
-  background: #fff;
+  max-width: 100%;
+  overflow-x: auto;
 }
 
 .autoNext {
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  min-height: 42px;
+  min-height: 44px;
   margin-right: auto;
   font-weight: 500;
   cursor: pointer;
 }
 
-.autoNext :global(.ant-switch) {
-  background: #ffffff59;
-}
-
-.autoNext :global(.ant-switch-checked),
-.autoNext :global(.ant-switch-checked):hover {
-  background: var(--signal) !important;
-}
-
-.autoNext :global(.ant-switch-checked .ant-switch-handle)::before {
-  background: var(--dark);
-}
-
 .textKey {
-  min-height: 42px;
-  padding: 0 14px;
+  min-height: 44px;
+  padding: 0 8px;
   border: 0;
-  border-radius: 4px;
+  border-radius: 8px;
   background: none;
-  color: #fff;
+  color: inherit;
   font: inherit;
   font-weight: 600;
   white-space: nowrap;
@@ -268,11 +172,7 @@
 }
 
 .textKey:hover {
-  background: #ffffff24;
-}
-
-.theater {
-  box-shadow: inset 0 0 0 1.5px #ffffff80;
+  background: var(--tint);
 }
 
 .shortcuts td {
@@ -281,174 +181,192 @@
 
 .shortcuts kbd {
   padding: 2px 8px;
-  border-radius: 3px;
+  border-radius: 5px;
   background: var(--tint);
   font: inherit;
   font-weight: 600;
 }
 
+/* ---------- all lessons ---------- */
+.lessons {
+  margin-top: 14px;
+}
+
+.lessons summary {
+  padding: 8px 0;
+  font-size: 18px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* What the window has left under the video (as wide as the column) and its controls. */
+.lessons ol {
+  position: relative;
+  max-height: max(140px, calc(100dvh - 56.25cqw - 290px));
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.lessons h3 {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 8px 12px;
+  background: var(--paper);
+  font-size: 16px;
+}
+
+/* No room for two columns next to the desk, or too short a window to pin the player: one column. */
+@media (max-width: 1180px), (max-height: 640px) {
+  .deck {
+    position: static;
+  }
+}
+
+@media (max-width: 1180px) {
+  .two {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 26px;
+  }
+}
+
 @media (max-width: 900px) {
-  .screen {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .side {
-    display: none;
-  }
-  .bay {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .slot {
-    height: 116px;
-  }
-  .slotTape {
-    width: 180px;
+  .page {
+    padding-top: 14px;
   }
   .keys > *,
   .keys > a:hover {
     flex: 1 1 auto;
     padding: 0 6px;
-    font-size: 16px;
+    font-size: 15px;
   }
   .keys > .playKey {
-    min-width: 76px;
+    min-width: 72px;
+  }
+  .keys {
+    flex-wrap: wrap;
+  }
+  .keys > .theater {
+    flex-basis: 100%;
   }
   .help {
     display: none;
   }
-  .bar .speeds {
-    max-width: 100%;
-    overflow-x: auto;
-  }
 }
 
 /* ---------- theater ----------
- * Lights down: only the video and one strip of controls, always fitted to the window. globals.css hides the nav and
+ * Lights down: only the video and one strip of controls, always fitted to the window. globals.css hides the desk and
  * the footer. Summary, quiz and notes stay one scroll below. */
-[data-theater="true"] .deck {
-  --strip: 142px;
-}
-
 .dark {
   min-height: 100dvh;
-  background: #080b24;
+  background: #0b0a10;
 }
 
-[data-theater="true"] :is(.crumbs, .side, .help) {
+[data-theater="true"] .page {
+  width: 100%;
+  padding-top: 0;
+}
+
+[data-theater="true"] :is(.crumbs, .help, .lessons) {
   display: none;
 }
 
-[data-theater="true"] .deck {
-  display: grid;
-  align-items: center;
-  min-height: 100dvh;
-  padding: 0;
-  background: #080b24;
+[data-theater="true"] .two {
+  display: block;
 }
 
-[data-theater="true"] .inner {
+[data-theater="true"] .deck {
+  --strip: 136px;
+  --ink: #fff;
+  --line: #ffffff40;
+  --tint: #ffffff24;
+  --primary: var(--signal);
+  --on-primary: var(--dark);
+  --primary-hover: #ffdc85;
+  --route-text: var(--signal);
+  position: static;
+  container-type: normal;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
+  align-content: center;
+  align-items: end;
   gap: 0 24px;
-  width: 100%;
-}
-
-[data-theater="true"] .screen {
-  display: block;
-  grid-column: 1 / -1;
+  min-height: 100dvh;
+  background: #0b0a10;
+  color: #fff;
 }
 
 [data-theater="true"] .video {
+  grid-column: 1 / -1;
   width: min(100%, calc((100dvh - var(--strip)) * 16 / 9));
   margin-inline: auto;
   border-radius: 0;
 }
 
-[data-theater="true"] .bay {
-  grid-template-columns: 140px minmax(0, 1fr);
+[data-theater="true"] .panel {
   margin: 0;
-  padding: 8px 0 8px 20px;
-}
-
-[data-theater="true"] .slot {
-  height: 92px;
+  padding: 4px 0 14px 20px;
 }
 
 [data-theater="true"] .bar {
-  display: grid;
-  grid-template-columns: auto auto;
-  align-content: center;
-  justify-content: space-between;
-  gap: 6px 12px;
+  flex-wrap: nowrap;
   margin: 0;
-  padding-right: 20px;
+  padding: 0 20px 14px 0;
 }
 
-[data-theater="true"] .speeds {
-  grid-column: 1 / -1;
+[data-theater="true"] .read {
+  width: min(900px, 100% - 2 * var(--gut));
+  margin: 32px auto 0;
 }
 
-[data-theater="true"] .theater {
-  background: var(--signal);
-  box-shadow: none;
-  color: var(--dark);
-}
-
-@media (max-width: 900px) {
+/* A smaller window: the options go under the keys. */
+@media (max-width: 1180px) {
   [data-theater="true"] .deck {
-    align-items: start;
+    --strip: 240px;
+    display: flow-root;
     min-height: 0;
   }
-  [data-theater="true"] .inner {
-    display: block;
-  }
-  [data-theater="true"] .slot {
-    display: none;
-  }
-  [data-theater="true"] .bay {
-    grid-template-columns: minmax(0, 1fr);
-    padding: 10px 16px;
+  [data-theater="true"] .panel {
+    padding: 4px 16px 0;
   }
   [data-theater="true"] .bar {
-    padding: 0 16px 16px;
+    flex-wrap: wrap;
+    padding: 10px 16px 14px;
   }
 }
 
 /* A phone on its side: the video takes the height; only seek, keys and the way out remain. */
 @media (max-height: 500px) {
   [data-theater="true"] .deck {
-    --strip: 62px;
-  }
-  [data-theater="true"] .deck {
+    --strip: 60px;
+    display: grid;
     align-items: center;
     min-height: 100dvh;
   }
-  [data-theater="true"] .inner {
-    display: grid;
-  }
-  [data-theater="true"] :is(.slot, .speeds, .autoNext, .times) {
+  [data-theater="true"] :is(.bar, .times) {
     display: none;
-  }
-  [data-theater="true"] .bay {
-    grid-template-columns: minmax(0, 1fr);
-    padding: 0 0 0 16px;
   }
   [data-theater="true"] .panel {
     display: flex;
     align-items: center;
     gap: 16px;
+    grid-column: 1 / -1;
+    padding: 0 16px;
   }
   [data-theater="true"] .panel > :first-child {
     flex: 1;
   }
   [data-theater="true"] .keys {
-    margin: 0 0 5px;
+    flex-wrap: nowrap;
+    margin: 0;
   }
   [data-theater="true"] .keys > * {
-    min-height: 42px;
-    line-height: 42px;
+    min-height: 44px;
+    line-height: 44px;
   }
-  [data-theater="true"] .bar {
-    display: flex;
-    padding: 0 16px 0 0;
+  [data-theater="true"] .keys > .theater {
+    flex-basis: auto;
   }
 }

@@ -1,57 +1,62 @@
 /*
- * Design tokens, "Tapes".
- * Every course is a cassette with its own --route colour (see src/shared/lines.ts). The one loud surface is
- * the cobalt --deck: the hero, the day rack and the player sit on it. Everything else is plain paper.
+ * Design tokens, "Desk".
+ * A yellow desk (the sidebar) holds your courses; the open course floods the page with its own --route colour
+ * (src/shared/lines.ts), which always carries white text. Everything else is plain paper.
  */
 :root {
   --paper: #ffffff;
   --surface: #ffffff;
-  --ink: #14152b;
-  --ink-soft: #565873;
-  --line: #d9dae6;
-  --primary: #2438e0; /* fills with white text on them: buttons, selected states */
-  --primary-hover: #1a2bc0;
+  --ink: #17151f;
+  --ink-soft: #5b5769;
+  --line: #dcd8ea;
+  --primary: #17151f; /* fills: buttons, selected states */
+  --primary-hover: #37334a;
   --on-primary: #ffffff;
-  --tint: #f1f2fb; /* quiet fills: hover rows, highlights */
-  --muted: #f1f2fb;
-  --accent: #2438e0; /* coloured text and outlines: links, focus */
-  --signal: #ffe14a; /* tape-player yellow: play, today, timestamps. Always with --dark text */
-  --dark: #14152b; /* text on --signal and on tapes, in both themes */
-  --deck: #2438e0;
-  --deck-edge: #0c1470;
-  --deep: #14152b; /* code blocks */
-  --route: #ffd93b; /* overridden per course */
+  --tint: #f0eef6; /* quiet fills: hover rows, highlights */
+  --muted: #f0eef6;
+  --accent: #3a22d8; /* coloured text and outlines: links, focus */
+  --signal: #ffcb45; /* the desk, and small highlights. Always with --dark text */
+  --dark: #17151f; /* text on --signal, in both themes */
+  --desk: #ffcb45;
+  --desk-hover: #ffdc85;
+  --deep: #17151f; /* code blocks */
+  --route: #4b32e6; /* overridden per course */
+  --route-text: var(--route); /* the course colour as text on paper */
   --ok-bg: #dcf6ea;
   --ok-fg: #0f6b47;
-  --warn-bg: #fff3b8;
+  --warn-bg: #ffefc2;
   --warn-fg: #7a5200;
   --err-bg: #ffe3e0;
   --err-fg: #b3152d;
-  --radius: 6px;
-  --shadow: 0 14px 34px #14152b2b;
+  --radius: 8px;
+  --gut: clamp(16px, 3.2vw, 48px);
+  --shadow: 0 14px 34px #17151f33;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   color-scheme: light;
 }
 
 :root.dark {
-  --paper: #181a36;
-  --surface: #20234a;
-  --ink: #f1f1fa;
-  --ink-soft: #b3b5d1;
-  --line: #373a63;
-  --primary: #4557f0;
-  --primary-hover: #5a6af5;
-  --tint: #22254a;
-  --muted: #22254a;
-  --accent: #a9b4ff;
-  --deep: #0e1026;
+  --paper: #1b1925;
+  --surface: #262333;
+  --ink: #f4f2fa;
+  --ink-soft: #b6b1c9;
+  --line: #3d394f;
+  --primary: #ffcb45;
+  --primary-hover: #ffdc85;
+  --on-primary: #17151f;
+  --tint: #2a2738;
+  --muted: #2a2738;
+  --accent: #b6adff;
+  --desk: #262333;
+  --desk-hover: #353148;
+  --deep: #100f17;
   --ok-bg: #17402f;
   --ok-fg: #7fe3ba;
   --warn-bg: #453a12;
-  --warn-fg: #ffe14a;
+  --warn-fg: #ffcb45;
   --err-bg: #4d1f2c;
   --err-fg: #ffa3ae;
-  --shadow: 0 14px 34px #00000073;
+  --shadow: 0 14px 34px #00000080;
   color-scheme: dark;
 }
 
@@ -65,6 +70,7 @@ body {
   background: var(--paper);
   color: var(--ink);
   font-family: var(--font-sans), "Helvetica Neue", Arial, sans-serif;
+  line-height: 1.5;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -72,9 +78,9 @@ h1,
 h2,
 h3,
 h4 {
-  font-family: var(--font-display), "Arial Narrow", sans-serif;
-  font-weight: 700;
-  line-height: 1.1;
+  font-weight: 800;
+  line-height: 1.12;
+  letter-spacing: -0.025em;
   text-wrap: balance;
   margin: 0;
 }
@@ -99,7 +105,7 @@ a {
 }
 
 .container {
-  width: min(1200px, 100% - 32px);
+  width: min(1320px, 100% - 2 * var(--gut));
   margin-inline: auto;
 }
 

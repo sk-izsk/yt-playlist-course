@@ -36,10 +36,10 @@
 .dropTarget {
   display: grid;
   place-items: center;
-  min-height: 100px;
-  padding: 20px;
+  min-height: 48px;
+  padding: 8px;
   border: 1px dashed var(--line);
-  border-radius: 6px;
+  border-radius: 8px;
   color: var(--ink-soft);
   font-size: 15px;
 }
@@ -152,12 +152,7 @@
   font-size: 0.8em;
 }
 
-.channel {
-  color: var(--ink-soft);
-  font-size: 15px;
-}
-
-/* ---------- grid card: the tape is the card, no box around it ---------- */
+/* ---------- grid card: the thumbnail is the card, no box around it ---------- */
 .card {
   position: relative;
   height: 100%;
@@ -172,16 +167,19 @@
   color: var(--ink);
 }
 
-/* Shelved at an angle; it turns to face you when you reach for it. */
-.cardTape > span {
-  --rx: -12deg;
-  --ry: -22deg;
+.cover {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 10px;
+  background: var(--route);
+  object-fit: cover;
 }
 
-.cardLink:hover .cardTape > span,
-.cardLink:focus-visible .cardTape > span {
-  --rx: -3deg;
-  --ry: -4deg;
+.cardLink:hover .cardTitle,
+.rowLink:hover .rowTitle {
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .cardBody {
@@ -189,14 +187,15 @@
   flex-direction: column;
   gap: 4px;
   flex: 1;
-  padding: 6px 4px 4px;
+  padding: 12px 0 4px;
 }
 
 .cardTitle {
   display: -webkit-box;
   overflow: hidden;
   padding-right: 84px; /* room for the tools */
-  font-size: 23px;
+  font-size: 21px;
+  line-height: 1.25;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
 }
@@ -208,16 +207,15 @@
 
 .cardUpdate {
   position: absolute;
-  top: 2%;
-  right: 5%;
+  top: 10px;
+  right: 10px;
   z-index: 2;
-  transform: rotate(5deg);
 }
 
-/* Next to the title, which starts right under the 440:300 tape. */
+/* Next to the title, which starts right under the 16:9 thumbnail. */
 .tools {
   position: absolute;
-  top: calc(100cqw * 300 / 440);
+  top: calc(100cqw * 9 / 16 + 6px);
   right: 0;
   display: flex;
   align-items: center;
@@ -245,7 +243,7 @@
   border: 2px solid var(--ink-soft);
   border-radius: 50%;
   background: var(--surface);
-  color: var(--primary);
+  color: var(--accent);
   font-size: 28px;
   line-height: 1;
   cursor: pointer;
@@ -258,7 +256,7 @@
 
 .selectionBar {
   position: sticky;
-  top: 72px;
+  top: 12px;
   z-index: 10;
   display: flex;
   align-items: center;
@@ -273,13 +271,6 @@
 
 .spacer {
   flex: 1;
-}
-
-.rowBadges {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  align-items: center;
 }
 
 /* ---------- transcripts still downloading ---------- */
@@ -302,9 +293,12 @@
   background: var(--tint);
 }
 
-.rowTape {
+.rowCover {
   flex: none;
   width: 116px;
+  aspect-ratio: 16 / 9;
+  border-radius: 6px;
+  object-fit: cover;
 }
 
 .rowLink,
@@ -356,6 +350,12 @@
   flex-shrink: 0;
 }
 
+@media (max-width: 900px) {
+  .selectionBar {
+    top: 72px;
+  }
+}
+
 @media (max-width: 640px) {
   .toolbar .search {
     flex-basis: 100%;
@@ -365,7 +365,7 @@
   .row [data-drag-handle] {
     display: none;
   }
-  .rowTape {
+  .rowCover {
     width: 84px;
   }
   .rowLink {

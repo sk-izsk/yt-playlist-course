@@ -1,0 +1,92 @@
+/* The library's sortable list, dressed for a 292px column. */
+.courses {
+  flex: 1;
+  min-height: 0;
+  margin-inline: -14px;
+  padding: 4px 14px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+
+.courses h3 {
+  margin-bottom: 6px;
+  padding-inline: 8px;
+  font-size: 17px;
+  letter-spacing: 0;
+}
+
+.courses section + section {
+  margin-top: 16px;
+}
+
+.course {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 28px;
+  align-items: center;
+  padding: 7px 4px 7px 8px;
+  border-radius: 8px;
+  background: var(--desk);
+  color: var(--ink);
+}
+
+.course:hover {
+  background: var(--desk-hover);
+}
+
+.course[data-current="true"] {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.course a,
+.course a:hover {
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  color: inherit;
+  line-height: 1.25;
+}
+
+.course img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 5px;
+  object-fit: cover;
+}
+
+.course b {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: 16px;
+  font-weight: 600;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.course small {
+  font-size: 14px;
+}
+
+/* The grip, in the row's own colour. */
+.course [data-drag-handle],
+.course [data-drag-handle]:hover {
+  width: 28px;
+  background: none;
+  color: inherit;
+}
+
+/* "3 new videos" sits under the text, not beside it. */
+.course > :nth-child(3) {
+  grid-column: 1 / -1;
+  justify-self: start;
+  margin: 6px 0 2px 88px;
+}
+
+@media (max-width: 900px) {
+  .courses {
+    display: none;
+  }
+}

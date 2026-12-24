@@ -35,7 +35,7 @@ export const SeekBar = ({ time, total, onSeek }: Props) => {
         onKeyUp={commit}
         onBlur={commit}
       />
-      <div className={`${styles.times} mono`}>
+      <div className={styles.times}>
         <span>{clock(at)}</span>
         <span>{clock(total)}</span>
       </div>

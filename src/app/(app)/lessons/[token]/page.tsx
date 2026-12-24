@@ -7,14 +7,13 @@ import { usePrefs } from "@/client/store/prefs"
 import styles from "@/components/lesson/deck.module.css"
 import { LessonView } from "@/components/lesson/LessonView"
 
-const LessonPage = ({ params, searchParams }: PageProps<"/lessons/[token]">) => {
+const LessonPage = ({ params }: PageProps<"/lessons/[token]">) => {
   const { token } = use(params)
-  const { tab } = use(searchParams)
   const theater = usePrefs((s) => s.theater)
   const { data: lesson, isLoading, error } = useLesson(token)
 
   if (lesson) {
-    return <LessonView key={lesson.token} lesson={lesson} initialTab={tab === "quiz" ? "quiz" : "summary"} />
+    return <LessonView key={lesson.token} lesson={lesson} />
   }
   if (isLoading && theater) {
     return <div className={styles.dark} aria-busy="true" />

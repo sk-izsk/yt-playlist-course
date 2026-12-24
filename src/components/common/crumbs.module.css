@@ -1,63 +1,36 @@
 .crumbs ol {
   display: flex;
-  gap: 4px;
+  gap: 10px;
   margin: 0;
-  padding: 16px 0;
+  padding: 0;
+  font-weight: 600;
   list-style: none;
 }
 
-/* Like a row of cassettes on a shelf: flat ends, a lit top edge, and the one you hold pulled forward. */
-.spine {
+.crumbs li {
   flex: none;
-  min-width: 0;
-  border-radius: 3px;
-  background: var(--tint);
-  box-shadow: inset 0 2px 0 #ffffff59;
-  transition: transform 0.25s var(--ease);
 }
 
-.spine[data-tape="true"] {
+.crumbs li:first-child {
   flex: 0 1 auto;
-  background: var(--route);
-  color: var(--dark);
-  font-family: var(--font-hand), cursive;
-}
-
-.spine > * {
-  display: block;
   overflow: hidden;
-  padding: 0 16px;
-  font-size: 15px;
-  font-weight: 500;
-  line-height: 40px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-/* antd colours every link; these keep the spine's own ink. */
-.spine a,
-.spine a:hover {
-  color: inherit;
+.crumbs li + li::before {
+  content: "/";
+  margin-right: 10px;
+  color: var(--ink-soft);
+  font-weight: 400;
 }
 
-.spine:has(a:hover) {
-  transform: translateY(-3px);
+.crumbs a,
+.crumbs a:hover {
+  color: var(--route-text);
 }
 
-.spine:last-child {
-  box-shadow:
-    inset 0 2px 0 #ffffff59,
-    inset 0 -4px 0 var(--accent);
-}
-
-.spine[data-tape="true"]:last-child {
-  box-shadow:
-    inset 0 2px 0 #ffffff59,
-    inset 0 -4px 0 var(--dark);
-}
-
-@media (max-width: 640px) {
-  .spine > * {
-    padding: 0 12px;
-  }
+.crumbs a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }

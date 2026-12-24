@@ -1,17 +1,17 @@
 import type { CSSProperties } from "react"
 
 /**
- * Cassette shell colours. "Line" is the database column name (courses.line); its order is stored data, so never
- * reorder. All of them carry dark text (--dark).
+ * Course colours. "Line" is the database column name (courses.line); its order is stored data, so never reorder.
+ * All of them carry white text (lines.check.ts measures it).
  */
 export const LINES = [
-  { name: "Coral", hex: "#ff7452" },
-  { name: "Mint", hex: "#4fd1a0" },
-  { name: "Sky", hex: "#86c5ff" },
-  { name: "Yellow", hex: "#ffd93b" },
-  { name: "Lilac", hex: "#c9b6ff" },
-  { name: "Lime", hex: "#bfe45c" },
-  { name: "Pink", hex: "#ff8fbd" },
+  { name: "Brick", hex: "#c93a1e" },
+  { name: "Teal", hex: "#00776a" },
+  { name: "Blue", hex: "#1464c8" },
+  { name: "Indigo", hex: "#4b32e6" },
+  { name: "Purple", hex: "#8a35c4" },
+  { name: "Green", hex: "#3f7a12" },
+  { name: "Berry", hex: "#b01e6a" },
 ] as const
 
 export type Line = (typeof LINES)[number]
@@ -40,5 +40,11 @@ export const pickLine = (token: string, used: number[]): number => {
   return counts[preferred] === least ? preferred : counts.indexOf(least)
 }
 
-/** Spread on a container so everything inside can use var(--route). */
-export const routeStyle = (line: number) => ({ "--route": lineFor(line).hex }) as CSSProperties
+/** Spread on a container: --route fills with white text on it, --route-text is the colour as text on paper. */
+export const routeStyle = (line: number) => {
+  const { hex } = lineFor(line)
+  return {
+    "--route": hex,
+    "--route-text": `light-dark(${hex}, color-mix(in srgb, ${hex} 45%, #fff))`,
+  } as CSSProperties
+}

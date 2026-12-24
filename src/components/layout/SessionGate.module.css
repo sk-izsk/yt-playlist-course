@@ -5,15 +5,14 @@
   background: var(--paper);
 }
 
-/* The logo as a loader: its reels turn. */
-.mark circle {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: spin 1.2s linear infinite;
+/* The logo as a loader: its route draws itself. */
+.mark path {
+  stroke-dasharray: 1;
+  animation: draw 1.1s var(--ease) infinite alternate;
 }
 
-@keyframes spin {
-  to {
-    transform: rotate(1turn);
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
   }
 }

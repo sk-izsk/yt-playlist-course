@@ -5,12 +5,11 @@ import { useState } from "react"
 import { useBulkAdd } from "@/client/hooks/useBulkCourses"
 import { extractLinks, nonLinkLines } from "@/shared/links"
 import { useSession } from "@/client/hooks/useSession"
-import { Tape } from "../tape/Tape"
 import styles from "./home.module.css"
 
 const scrollToLibrary = () => document.getElementById("courses")?.scrollIntoView({ behavior: "smooth" })
 
-/** Paste one link or a whole list, one per line: every link becomes a course. The tape records while it works. */
+/** Paste one link or a whole list, one per line: every link becomes a course. */
 export const AddLinkForm = () => {
   const { canEdit } = useSession() // visitors read only
   const [text, setText] = useState("")
@@ -32,12 +31,12 @@ export const AddLinkForm = () => {
     add.mutate(links, {
       onSuccess: () => {
         setText("")
-        scrollToLibrary() // stay on this page; the new tapes show their transcript progress
+        scrollToLibrary() // stay on this page; the new courses show their transcript progress
       },
     })
   }
 
-  const label = add.isPending ? "Recording…" : links.length > 1 ? `Add ${links.length} courses` : "Add course"
+  const label = add.isPending ? "Adding…" : links.length > 1 ? `Add ${links.length} courses` : "Add course"
 
   if (!canEdit) {
     return null
@@ -45,12 +44,6 @@ export const AddLinkForm = () => {
   return (
     <section className="container">
       <div className={styles.addCard} id="add">
-        <Tape
-          line={3}
-          spine="New tape"
-          label={links.length > 1 ? `${links.length} courses` : ""}
-          spinning={add.isPending}
-        />
         <form
           className={styles.addForm}
           onSubmit={(e) => {

@@ -26,7 +26,7 @@ export const LessonTabs = ({ lesson, player, active, onChange }: Props) => {
   const ask = { key: "ask", label: "Ask", children: <AskPanel lesson={lesson} seek={player.seek} /> }
   return (
     <Tabs
-      size="large"
+      tabBarGutter={22}
       activeKey={active}
       onChange={(key) => onChange(key as LessonTab)}
       items={[
