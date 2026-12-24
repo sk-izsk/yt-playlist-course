@@ -1,4 +1,5 @@
 import { LoadingOutlined } from "@ant-design/icons"
+import { serverFetchesTranscripts } from "@/client/lib/transcripts"
 import { humanDuration } from "@/shared/format"
 import type { CourseSummary } from "@/shared/types"
 import styles from "./library.module.css"
@@ -9,8 +10,9 @@ export const CourseFacts = ({ course: c }: { course: CourseSummary }) => (
     <span>{c.channel}</span>
     <span className="mono">{humanDuration(c.totalSec)}</span>
     {c.transcriptsPending > 0 ? (
-      <span className={styles.transcripts} title="Transcripts are downloading in the background">
-        <LoadingOutlined /> Transcripts {c.lessonCount - c.transcriptsPending} of {c.lessonCount}
+      <span className={styles.transcripts}>
+        {serverFetchesTranscripts && <LoadingOutlined title="Downloading in the background" />} Transcripts{" "}
+        {c.lessonCount - c.transcriptsPending} of {c.lessonCount}
       </span>
     ) : (
       c.pendingNotes > 0 && (

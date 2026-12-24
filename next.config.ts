@@ -2,6 +2,8 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // Inlined at build time, so the browser knows this server cannot fetch transcripts (client/lib/transcripts.ts).
+  env: { ON_VERCEL: process.env.VERCEL ? "1" : "" },
   headers: async () => [
     {
       source: "/:path*",

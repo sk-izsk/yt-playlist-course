@@ -31,7 +31,7 @@ export const CourseProgress = ({ course }: { course: CourseDetail }) => {
   return (
     <div className={`container ${styles.agent}`}>
       <div className={styles.bars}>
-        <h2>{nextUp ? "Notes from your agent" : "Downloading transcripts"}</h2>
+        <h2>{nextUp ? "Notes from your agent" : "Transcripts"}</h2>
         {nextUp && (
           <p>
             Some lessons still need notes. Tell Claude or Codex: <b>Fill notes for course {displayId(course.token)}</b>

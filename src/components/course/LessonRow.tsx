@@ -1,15 +1,18 @@
 import { CheckOutlined, LoadingOutlined } from "@ant-design/icons"
 import Link from "next/link"
+import { serverFetchesTranscripts } from "@/client/lib/transcripts"
 import { humanDuration, thumbUrl } from "@/shared/format"
 import type { LessonRow as Lesson } from "@/shared/types"
 import styles from "./lesson-row.module.css"
 
 const Status = ({ lesson: l }: { lesson: Lesson }) => {
   if (l.transcriptStatus === "pending") {
-    return (
+    return serverFetchesTranscripts ? (
       <span>
         <LoadingOutlined /> Fetching transcript
       </span>
+    ) : (
+      <span>No transcript yet</span>
     )
   }
   if (l.kind === "light") {
