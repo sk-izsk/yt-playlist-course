@@ -10,7 +10,7 @@ export const proxy = (req: NextRequest) => {
     return NextResponse.next()
   }
   const login = new URL("/login", req.nextUrl)
-  login.searchParams.set("next", req.nextUrl.pathname)
+  login.searchParams.set("next", req.nextUrl.pathname + req.nextUrl.search)
   return NextResponse.redirect(login)
 }
 
