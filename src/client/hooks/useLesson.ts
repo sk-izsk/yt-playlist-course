@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import type { LessonDetail } from "@/shared/types"
+import type { CourseDetail, LessonDetail } from "@/shared/types"
 import { api } from "../api"
 import { qk } from "../query-keys"
 
@@ -19,8 +19,17 @@ export const useToggleComplete = (token: string, courseToken?: string) => {
       if (prev) {
         qc.setQueryData<LessonDetail>(key, { ...prev, completed })
       }
+      const courseKey = courseToken && qk.course(courseToken)
+      const course = courseKey ? qc.getQueryData<CourseDetail>(courseKey) : undefined
+      if (courseKey && course) {
+        await qc.cancelQueries({ queryKey: courseKey })
+        const lessons = course.lessons.map((l) => (l.token === token ? { ...l, completed } : l))
+        const completedCount = lessons.filter((l) => l.completed).length
+        qc.setQueryData<CourseDetail>(courseKey, { ...course, lessons, completedCount })
+      }
       return { prev }
     },
+    // The course needs no rollback: onSettled reloads it either way.
     onError: (_e, _v, ctx) => ctx?.prev && qc.setQueryData(key, ctx.prev),
     onSettled: () => {
       qc.invalidateQueries({ queryKey: key })

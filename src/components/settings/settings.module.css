@@ -4,7 +4,7 @@
 
 .page h1 {
   margin-bottom: 24px;
-  font-size: 40px;
+  font-size: 36px;
 }
 
 .layout {
@@ -16,16 +16,16 @@
 
 .nav {
   position: sticky;
-  top: 24px;
+  top: 88px;
   display: grid;
   gap: 4px;
 }
 
 .nav button {
-  min-height: 48px;
-  padding: 0 16px;
+  min-height: 44px;
+  padding: 0 18px;
   border: 0;
-  border-radius: 8px;
+  border-radius: 999px;
   background: none;
   color: var(--ink);
   font: inherit;
@@ -45,12 +45,12 @@
 
 .section h2 {
   margin-bottom: 6px;
-  font-size: 30px;
+  font-size: 24px;
 }
 
 .section h3 {
   margin: 36px 0 6px;
-  font-size: 24px;
+  font-size: 20px;
 }
 
 .section p {
@@ -83,12 +83,11 @@
   margin: 0 0 10px;
   padding: 14px 16px;
   overflow-x: auto;
-  border-radius: 8px;
+  border-radius: 12px;
   background: var(--deep);
   color: #fff;
   font:
-    15px/1.5 ui-monospace,
-    Menlo,
+    14px/1.5 var(--font-mono),
     monospace;
 }
 

@@ -21,13 +21,11 @@ export const useDockPlace = (box: HTMLElement | null) => {
         return
       }
       const r = box.getBoundingClientRect()
-      // Beside the notes the box is sticky, so the dock is fixed to the window; elsewhere it scrolls with the page.
-      // Either way it holds still by itself instead of chasing the scroll.
-      const sticky = !theater && getComputedStyle(box.parentElement ?? box).position === "sticky"
+      // Placed in the page, not the window: it scrolls along by itself instead of chasing the scroll.
       Object.assign(dock.style, {
-        position: sticky ? "fixed" : "absolute",
-        left: `${r.left + (sticky ? 0 : window.scrollX)}px`,
-        top: `${r.top + (sticky ? 0 : window.scrollY)}px`,
+        position: "absolute",
+        left: `${r.left + window.scrollX}px`,
+        top: `${r.top + window.scrollY}px`,
         width: `${r.width}px`,
         height: `${r.height}px`,
       })
@@ -55,6 +53,8 @@ export const useDockPlace = (box: HTMLElement | null) => {
       window.removeEventListener("scroll", place)
       window.removeEventListener("resize", place)
     }
+    // Theater resizes the box; the view transition needs the dock moved in the same render, not by the observer.
+    // oxlint-disable-next-line react/exhaustive-effect-dependencies
   }, [box, theater])
 
   return ref

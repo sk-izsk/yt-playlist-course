@@ -157,7 +157,7 @@ Desktop and Codex all get the same guarded access.
 |---|---|
 | **Next.js 16** (App Router, route handlers, `proxy.ts`) | UI and JSON API in one deploy; proxy guards the Settings page |
 | **React 19 + TypeScript** | UI; strict types shared between server and client (`src/shared`) |
-| **antd 6** | Component library, themed with the app's own colours (Schibsted Grotesk) |
+| **antd 6** | Component library, themed with the app's own colours (Geist) |
 | **TanStack Query + ky + zustand** | Server state and caching, HTTP with the auth-refresh hook, local UI prefs |
 | **Postgres on Neon** | Primary database (serverless, free tier, pooled connections) |
 | **drizzle-orm + drizzle-kit + node-postgres** | Typed queries, real transactions, versioned SQL migrations |

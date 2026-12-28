@@ -8,15 +8,14 @@ import type { LessonDetail } from "@/shared/types"
 import { LessonRow } from "../course/LessonRow"
 import styles from "./deck.module.css"
 
-/** Every lesson of the course under the player, grouped by day, opened at the current one. Folded on small screens. */
+/** Every lesson of the course under the player, grouped by day. Folded until you ask; then it opens at the current one. */
 export const LessonList = ({ lesson }: { lesson: LessonDetail }) => {
   const { data: course } = useCourse(lesson.course.token)
   const { dailyMinutes, theater } = usePrefs()
   const days = useMemo(() => (course ? splitIntoDays(course.lessons, dailyMinutes) : []), [course, dailyMinutes])
   const list = useRef<HTMLOListElement>(null)
   const loaded = days.length > 0
-  // 1180px is where the page becomes one column (deck.module.css); there the notes come first.
-  const [open, setOpen] = useState(() => window.matchMedia("(min-width: 1181px)").matches)
+  const [open, setOpen] = useState(false)
   useEffect(() => {
     const current = loaded && open && !theater && list.current?.querySelector<HTMLElement>("[aria-current=page]")
     if (current) {
@@ -32,7 +31,7 @@ export const LessonList = ({ lesson }: { lesson: LessonDetail }) => {
           <li key={d.index}>
             <h3>Day {d.index + 1}</h3>
             {d.lessons.map((l) => (
-              <LessonRow key={l.token} lesson={l} compact current={l.token === lesson.token} />
+              <LessonRow key={l.token} lesson={l} current={l.token === lesson.token} />
             ))}
           </li>
         ))}

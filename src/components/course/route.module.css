@@ -1,23 +1,29 @@
 .map {
   position: relative;
+  margin-top: 8px;
 }
 
-.map svg {
+.map > svg:first-child {
   position: absolute;
   inset: 0;
   overflow: visible;
 }
 
-.map path {
+.line {
   fill: none;
-  stroke: #fff;
-  stroke-width: 12;
+  stroke: var(--route);
+  stroke-width: 8;
   stroke-linecap: round;
 }
 
-/* Once, on arrival: the road behind you draws itself and the thumbnail rides along it. */
-.map .behind {
-  animation: draw 1s cubic-bezier(0.5, 0, 0.2, 1) backwards;
+.ahead {
+  opacity: 0.25;
+}
+
+/* Once, on arrival: the line behind you draws itself as the train rides along it. */
+.behind {
+  transition: stroke-dasharray 0.9s cubic-bezier(0.5, 0, 0.2, 1);
+  animation: draw 1.1s cubic-bezier(0.5, 0, 0.2, 1) backwards;
 }
 
 @keyframes draw {
@@ -26,47 +32,56 @@
   }
 }
 
+/* The button is the size of a fingertip; the stop you see is the ::before inside it. */
 .stop {
   position: absolute;
   z-index: 1;
   width: 44px;
-  height: 44px;
-  margin: -22px 0 0 -22px;
-  padding: 0;
+  height: 52px;
+  margin: -20px 0 0 -22px;
+  padding: 30px 0 0;
   border: 0;
   background: none;
-  color: var(--dark);
-  font: inherit;
-  font-size: 14px;
-  font-weight: 600;
+  color: var(--ink-soft);
+  font:
+    500 13px/1.4 var(--font-mono),
+    monospace;
   cursor: pointer;
 }
 
 .stop::before {
   content: "";
   position: absolute;
-  inset: 6px;
-  z-index: -1;
+  top: 10px;
+  left: 12px;
+  width: 20px;
+  height: 20px;
+  border: 4px solid var(--route);
   border-radius: 50%;
-  background: #fff;
-  transition: inset 0.15s;
+  background: var(--surface);
+  transition: transform 0.35s var(--spring);
 }
 
-.stop:hover::before {
-  inset: 2px;
+.stop[data-done="true"]::before {
+  background: var(--route);
 }
 
-.stop[data-done="true"] {
-  color: var(--route);
+.stop:hover::before,
+.stop[aria-pressed="true"]::before {
+  transform: scale(1.25);
+}
+
+.stop:active::before {
+  transform: scale(0.85);
+}
+
+.stop:hover,
+.stop[aria-pressed="true"] {
+  color: var(--ink);
 }
 
 .stop[aria-pressed="true"] {
-  color: #fff;
-}
-
-.stop[aria-pressed="true"]::before {
-  inset: 0;
-  background: var(--dark);
+  font-weight: 700;
 }
 
 .train {
@@ -74,17 +89,13 @@
   top: 0;
   left: 0;
   z-index: 2;
-  width: 74px;
-  height: 42px;
-  overflow: hidden;
-  border: 4px solid #fff;
-  border-radius: 9px;
-  background: var(--dark);
+  width: 38px;
+  height: 23px;
+  overflow: visible;
   pointer-events: none;
-  offset-anchor: 50% 152%; /* rides just above the stop, so the number stays readable */
   offset-rotate: 0deg;
   transition: offset-distance 0.9s cubic-bezier(0.5, 0, 0.2, 1);
-  animation: ride 1s cubic-bezier(0.5, 0, 0.2, 1) backwards;
+  animation: ride 1.1s cubic-bezier(0.5, 0, 0.2, 1) backwards;
 }
 
 @keyframes ride {
@@ -93,32 +104,18 @@
   }
 }
 
-.train img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
 .more {
-  min-height: 44px;
-  margin-top: 4px;
+  min-height: 40px;
   padding: 0;
   border: 0;
   background: none;
-  color: #fff;
+  color: var(--accent);
   font: inherit;
   font-weight: 600;
-  text-decoration: underline;
-  text-underline-offset: 4px;
   cursor: pointer;
 }
 
-@media (max-width: 760px) {
-  .train {
-    width: 58px;
-    height: 33px;
-    border-width: 3px;
-    offset-anchor: 50% 168%;
-  }
+.more:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }

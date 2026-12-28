@@ -8,12 +8,40 @@
 .titleRow {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 20px;
+  align-items: center;
+  gap: 8px 12px;
   color: var(--ink-soft);
+  font-size: 14px;
+}
+
+.position,
+.light {
+  padding: 2px 12px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.position {
+  background: var(--route);
+  color: #fff;
+  font-weight: 600;
+}
+
+.light {
+  background: var(--muted);
 }
 
 .title {
-  font-size: clamp(26px, 2.5vw, 36px);
+  font-size: clamp(24px, 3vw, 30px);
+}
+
+/* The marker under the open tab is a piece of the course's line, and slides like one. */
+.tabs :global(.ant-tabs-ink-bar) {
+  height: 4px !important;
+  border-radius: 2px;
+  transition:
+    left 0.5s var(--spring),
+    width 0.5s var(--spring) !important;
 }
 
 .actions {
@@ -27,18 +55,19 @@
   flex: none;
   padding: 1px 8px;
   border: 0;
-  border-radius: 5px;
-  background: var(--signal);
-  color: var(--dark);
+  border-radius: 999px;
+  background: var(--tint);
+  color: var(--ink);
   font: inherit;
-  font-size: 15px;
+  font-size: 13px;
   font-weight: 600;
   cursor: pointer;
+  transition: background-color 0.2s;
 }
 
 .stamp:hover {
-  background: var(--dark);
-  color: var(--signal);
+  background: var(--route);
+  color: #fff;
 }
 
 /* ---------- practice ---------- */
@@ -59,7 +88,7 @@
 
 .level {
   padding: 3px 12px;
-  border-radius: 5px;
+  border-radius: 999px;
   font-size: 15px;
   font-weight: 600;
   text-transform: capitalize;
@@ -83,7 +112,7 @@
 .problem {
   padding: 16px 18px;
   margin-bottom: 10px;
-  border-radius: 8px;
+  border-radius: 12px;
   background: var(--tint);
 }
 
@@ -135,13 +164,19 @@
   gap: 12px;
   padding: 12px 14px;
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: 12px;
   background: var(--surface);
   color: var(--ink);
   font: inherit;
   text-align: left;
   cursor: pointer;
-  transition: border-color 0.15s;
+  transition:
+    border-color 0.15s,
+    transform 0.35s var(--spring);
+}
+
+.option:active:not(:disabled) {
+  transform: scale(0.985);
 }
 
 .option:hover:not(:disabled) {
@@ -181,7 +216,7 @@
   gap: 10px;
   margin-top: 12px;
   padding: 10px 14px;
-  border-radius: 8px;
+  border-radius: 12px;
   background: var(--ok-bg);
   color: var(--ok-fg);
 }
@@ -196,7 +231,7 @@
   align-items: center;
   justify-content: space-between;
   padding: 16px 20px;
-  border-radius: 8px;
+  border-radius: 12px;
   background: var(--tint);
   font-size: 18px;
 }
@@ -215,7 +250,7 @@
   gap: 10px;
   padding: 14px;
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: 12px;
   background: var(--surface);
 }
 
@@ -233,7 +268,7 @@
 }
 
 .textarea {
-  font-family: ui-monospace, Menlo, monospace !important;
+  font-family: var(--font-mono), monospace !important;
   font-size: 15px !important;
   line-height: 1.6 !important;
 }
@@ -242,7 +277,7 @@
   min-height: 170px;
   padding: 10px 12px;
   border: 1px dashed var(--line);
-  border-radius: 8px;
+  border-radius: 12px;
 }
 
 .editorFoot {
@@ -261,6 +296,6 @@
   align-items: flex-start;
   padding: 12px 14px;
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: 12px;
   background: var(--surface);
 }

@@ -9,6 +9,7 @@ import { NotesPanel } from "./NotesPanel"
 import { PracticePanel } from "./PracticePanel"
 import { QuizPanel } from "./QuizPanel"
 import { SummaryPanel } from "./SummaryPanel"
+import styles from "./lesson.module.css"
 
 export type LessonTab = "summary" | "practice" | "quiz" | "notes" | "ask"
 
@@ -26,7 +27,8 @@ export const LessonTabs = ({ lesson, player, active, onChange }: Props) => {
   const ask = { key: "ask", label: "Ask", children: <AskPanel lesson={lesson} seek={player.seek} /> }
   return (
     <Tabs
-      tabBarGutter={22}
+      className={styles.tabs}
+      tabBarGutter={26}
       activeKey={active}
       onChange={(key) => onChange(key as LessonTab)}
       items={[

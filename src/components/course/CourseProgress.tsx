@@ -10,7 +10,7 @@ import styles from "./course.module.css"
 
 const Bar = ({ label, done, total }: { label: string; done: number; total: number }) => (
   <div className={styles.bar}>
-    <span>{label}</span>
+    <span className={styles.barLabel}>{label}</span>
     <ProgressBar done={done} total={total} label={label} />
   </div>
 )
@@ -29,13 +29,12 @@ export const CourseProgress = ({ course }: { course: CourseDetail }) => {
   const prompt = agentPrompt(`fill notes for course ${course.token}`)
 
   return (
-    <div className={`container ${styles.agent}`}>
+    <div className={styles.banner}>
       <div className={styles.bars}>
-        <h2>{nextUp ? "Notes from your agent" : "Transcripts"}</h2>
         {nextUp && (
-          <p>
+          <span className={styles.muted}>
             Some lessons still need notes. Tell Claude or Codex: <b>Fill notes for course {displayId(course.token)}</b>
-          </p>
+          </span>
         )}
         {fetched < total && <Bar label="Transcripts" done={fetched} total={total} />}
         <Bar label="Notes" done={noted} total={total} />

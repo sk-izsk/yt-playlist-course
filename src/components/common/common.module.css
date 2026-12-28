@@ -2,12 +2,13 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
-  margin-bottom: 22px;
-  scroll-margin-top: 76px;
+  margin-bottom: 32px;
+  scroll-margin-top: 88px;
 }
 
 .heading h2 {
-  font-size: 34px;
+  font-size: 36px;
+  line-height: 40px;
 }
 
 .heading p {
@@ -17,26 +18,49 @@
   line-height: 24px;
 }
 
-/* "3 new videos": found in the playlist, click to add */
+/* "+3 new" — videos detected in the playlist, click to add */
 .updateChip {
   display: inline-flex;
   align-items: center;
   gap: 5px;
   padding: 3px 10px;
   border: 0;
-  border-radius: 6px;
-  background: #c8193a;
+  border-radius: 999px;
+  background: var(--accent);
   color: #fff;
   font: inherit;
-  font-size: 14px;
+  font-size: 12px;
   font-weight: 600;
   white-space: nowrap;
   cursor: pointer;
+  box-shadow: 0 2px 8px -2px color-mix(in srgb, var(--accent) 50%, transparent);
   transition: filter 0.15s;
 }
 
 .updateChip:hover {
   filter: brightness(1.12);
+}
+
+.token {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 4px 14px;
+  border: 1px dashed var(--line);
+  border-radius: 999px;
+  background: var(--muted);
+  color: var(--ink-soft);
+  font-size: 12px;
+  cursor: pointer;
+  transition:
+    border-color 0.15s,
+    color 0.15s;
+}
+
+.token:hover {
+  border-color: var(--primary);
+  color: var(--primary);
 }
 
 /* ---------- progress ---------- */
@@ -63,23 +87,4 @@
   border-radius: 4px;
   background: var(--route-text, var(--primary));
   transition: width 0.5s var(--ease);
-}
-
-/* ---------- copy-id chip ---------- */
-.token {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 44px;
-  padding: 0 14px;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  background: none;
-  color: var(--ink);
-  font: inherit;
-  cursor: pointer;
-}
-
-.token:hover {
-  background: var(--tint);
 }

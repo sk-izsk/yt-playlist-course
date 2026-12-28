@@ -1,7 +1,7 @@
 .md {
   max-width: 780px;
-  font-size: 17px;
-  line-height: 1.65;
+  font-size: 16px;
+  line-height: 1.7;
   color: var(--ink);
 }
 
@@ -17,16 +17,19 @@
 .md h1,
 .md h2 {
   margin: 1.6em 0 0.5em;
-  font-size: 25px;
+  font-size: 21px;
 }
 
 .md h2[data-key] {
-  color: var(--route-text);
+  padding: 10px 16px;
+  border-left: 6px solid var(--route);
+  border-radius: 12px;
+  background: var(--tint);
 }
 
 .md h3 {
   margin: 1.4em 0 0.4em;
-  font-size: 21px;
+  font-size: 18px;
   color: var(--ink);
 }
 
@@ -47,7 +50,7 @@
 }
 
 .md code {
-  font-family: ui-monospace, Menlo, monospace;
+  font-family: var(--font-mono), monospace;
   font-size: 0.88em;
   padding: 1px 6px;
   border-radius: 6px;
@@ -128,7 +131,7 @@
 .md pre {
   margin: 1em 0;
   padding: 14px 16px;
-  border-radius: 6px;
+  border-radius: 12px;
   background: var(--deep);
   color: #fff;
   overflow-x: auto;
@@ -185,19 +188,20 @@
   gap: 4px;
   padding: 0 8px;
   border: 0;
-  border-radius: 3px;
-  background: var(--signal);
-  color: var(--dark);
-  font-size: 15px;
+  border-radius: 999px;
+  background: var(--tint);
+  color: var(--ink);
+  font-size: 13px;
   font-weight: 600;
   line-height: 1.6;
   cursor: pointer;
   vertical-align: baseline;
+  transition: background-color 0.2s;
 }
 
 .stamp:hover {
-  background: var(--dark);
-  color: var(--signal);
+  background: var(--route);
+  color: #fff;
 }
 
 /* Personal notes: same look, tighter. */

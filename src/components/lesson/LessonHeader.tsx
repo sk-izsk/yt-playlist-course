@@ -19,9 +19,9 @@ export const LessonHeader = ({ lesson: l, toggle }: Props) => {
   return (
     <div className={styles.header}>
       <div className={styles.titleRow}>
-        <span>Lesson {l.position}</span>
+        <span className={styles.position}>Lesson {l.position}</span>
         <span className="mono">{humanDuration(l.durationSec)}</span>
-        {l.kind === "light" && <span>Light lesson, optional</span>}
+        {l.kind === "light" && <span className={styles.light}>Light lesson, optional</span>}
       </div>
       <h1 className={styles.title}>{l.title}</h1>
 
