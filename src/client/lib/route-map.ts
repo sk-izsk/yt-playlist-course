@@ -32,7 +32,7 @@ export const layoutRoute = (count: number, width: number, today: number, whole: 
     const r = Math.floor(i / perRow)
     const k = i % perRow
     const x = left + (r % 2 ? perRow - 1 - k : k) * step
-    const y = 60 + r * row
+    const y = 24 + r * row
     if (!i) {
       path = `M${x} ${y}l0.01 0` // the tiny line gives a one-day course a path to stand on
     } else if (k) {
@@ -44,5 +44,5 @@ export const layoutRoute = (count: number, width: number, today: number, whole: 
     }
     return { x, y, at }
   })
-  return { first, end, stops, path, height: (stops.at(-1)?.y ?? 0) + 34 }
+  return { first, end, stops, path, height: (stops.at(-1)?.y ?? 0) + 40 }
 }

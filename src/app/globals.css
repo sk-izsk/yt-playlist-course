@@ -1,66 +1,70 @@
 /*
- * Design tokens, "Desk".
- * A yellow desk (the sidebar) holds your courses; the open course floods the page with its own --route colour
- * (src/shared/lines.ts), which always carries white text. Everything else is plain paper.
+ * Design tokens, "Live line".
+ * Neutral signage UI (ink on cool white) so the colour belongs to the courses:
+ * every course is a metro line with its own --route colour (src/shared/lines.ts), and a train marks where you are.
  */
 :root {
-  --paper: #ffffff;
+  --paper: #f7f9fa;
   --surface: #ffffff;
-  --ink: #17151f;
-  --ink-soft: #5b5769;
-  --line: #dcd8ea;
-  --primary: #17151f; /* fills: buttons, selected states */
-  --primary-hover: #37334a;
+  --ink: #101826;
+  --ink-soft: #4a5565;
+  --line: #10182619; /* hairline borders */
+  --primary: #101826; /* signage black: primary buttons, active states */
+  --primary-hover: #26324a;
   --on-primary: #ffffff;
-  --tint: #f0eef6; /* quiet fills: hover rows, highlights */
-  --muted: #f0eef6;
-  --accent: #3a22d8; /* coloured text and outlines: links, focus */
-  --signal: #ffcb45; /* the desk, and small highlights. Always with --dark text */
-  --dark: #17151f; /* text on --signal, in both themes */
-  --desk: #ffcb45;
-  --desk-hover: #ffdc85;
-  --deep: #17151f; /* code blocks */
-  --route: #4b32e6; /* overridden per course */
+  --tint: #eef2f6; /* quiet fills: pills, hover rows, highlights */
+  --muted: #f0f3f6;
+  --accent: #2563eb; /* links, focus, "new videos" */
+  --signal: #f2a60c; /* platform-sign amber: "today", now playing */
+  --deep: #101826; /* player + code backgrounds */
+  --dark: #101826; /* text on --signal, in both themes */
+  --route: #2563eb; /* overridden per course; always carries white text */
   --route-text: var(--route); /* the course colour as text on paper */
-  --ok-bg: #dcf6ea;
-  --ok-fg: #0f6b47;
-  --warn-bg: #ffefc2;
-  --warn-fg: #7a5200;
-  --err-bg: #ffe3e0;
-  --err-fg: #b3152d;
-  --radius: 8px;
-  --gut: clamp(16px, 3.2vw, 48px);
-  --shadow: 0 14px 34px #17151f33;
+  --glass: #f7f9fac7;
+  --ok-bg: #e6f4ec;
+  --ok-fg: #17803f;
+  --warn-bg: #fdf3dc;
+  --warn-fg: #9a6408;
+  --err-bg: #fce9e7;
+  --err-fg: #c2352b;
+  --radius: 12px;
+  --shadow: 0 1px 2px #1018260d, 0 10px 28px -14px #10182633;
+  --gut: 16px;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  /* Overshoots a little, like something with weight. For presses and sliding markers. */
+  --spring: linear(0, 0.36 12%, 0.86 26%, 1.08 38%, 1.06 48%, 0.99 66%, 1);
   color-scheme: light;
 }
 
+/* Night map: the same lines glowing on a dark board. */
 :root.dark {
-  --paper: #1b1925;
-  --surface: #262333;
-  --ink: #f4f2fa;
-  --ink-soft: #b6b1c9;
-  --line: #3d394f;
-  --primary: #ffcb45;
-  --primary-hover: #ffdc85;
-  --on-primary: #17151f;
-  --tint: #2a2738;
-  --muted: #2a2738;
-  --accent: #b6adff;
-  --desk: #262333;
-  --desk-hover: #353148;
-  --deep: #100f17;
-  --ok-bg: #17402f;
-  --ok-fg: #7fe3ba;
-  --warn-bg: #453a12;
-  --warn-fg: #ffcb45;
-  --err-bg: #4d1f2c;
-  --err-fg: #ffa3ae;
-  --shadow: 0 14px 34px #00000080;
+  --paper: #181818;
+  --surface: #1f1f1f;
+  --ink: #f2f4f7;
+  --ink-soft: #a3acb9;
+  --line: #f2f4f71f;
+  --primary: #f2f4f7;
+  --primary-hover: #d5dae1;
+  --on-primary: #181818;
+  --tint: #272727;
+  --muted: #232323;
+  --accent: #6e9bff;
+  --signal: #f5b544;
+  --deep: #000000;
+  --glass: #181818c7;
+  --ok-bg: #1d2b22;
+  --ok-fg: #5ad08a;
+  --warn-bg: #2e2716;
+  --warn-fg: #f5b544;
+  --err-bg: #331c1a;
+  --err-fg: #ff7a70;
+  --shadow: 0 1px 2px #0000004d, 0 10px 28px -14px #000000a6;
   color-scheme: dark;
 }
 
-* {
+*,
+*::before,
+*::after {
   box-sizing: border-box;
 }
 
@@ -78,8 +82,8 @@ h1,
 h2,
 h3,
 h4 {
-  font-weight: 800;
-  line-height: 1.12;
+  font-weight: 600;
+  line-height: 1.15;
   letter-spacing: -0.025em;
   text-wrap: balance;
   margin: 0;
@@ -95,18 +99,30 @@ a {
 }
 
 :focus-visible {
-  outline: 3px solid var(--accent);
+  outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
 
-/* Times, counts and ids: digits line up. */
 .mono {
-  font-variant-numeric: tabular-nums;
+  font-family: var(--font-mono), ui-monospace, monospace;
 }
 
 .container {
-  width: min(1320px, 100% - 2 * var(--gut));
+  width: min(1160px, 100% - 2 * var(--gut));
   margin-inline: auto;
+}
+
+/* Everything you press gives a little. */
+:is(.ant-btn, .press) {
+  transition:
+    transform 0.35s var(--spring),
+    background-color 0.2s,
+    border-color 0.2s,
+    color 0.2s;
+}
+
+:is(.ant-btn, .press):active:not(:disabled) {
+  transform: scale(0.95);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -114,6 +130,7 @@ a {
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
     transition-duration: 0.01ms !important;
   }
 }
@@ -126,4 +143,18 @@ body:has([data-theater="true"]) :is(header[data-chrome], footer[data-chrome]) {
 ::view-transition-group(video) {
   animation-duration: 0.45s;
   animation-timing-function: var(--ease);
+}
+
+/* A course card's cover and badge grow into the course page (CourseMorph). */
+::view-transition-group(.course) {
+  animation-duration: 0.5s;
+  animation-timing-function: var(--ease);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
 }

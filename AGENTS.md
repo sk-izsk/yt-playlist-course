@@ -78,7 +78,7 @@ Data flow: component → hook (TanStack Query) → `client/api.ts` (ky) → `app
 - **Transcripts run in-process.** Stopping the server mid-load leaves lessons `pending`. `POST /api/sync` (called on app open) resumes them, and the loop stops if its course gets deleted.
 - **New videos are detect-then-add.** `check-updates` only counts them (`courses.available_updates` drives the "+N new" chip, banner and bell), and `sync-course` actually adds them.
 - **Ids:** every course and lesson has a full **UUID v4**. The UI *shows* only the part before the first dash (`displayId()`), and every copy action copies the full UUID.
-- Verify UI changes in the browser, not just with tsc. The look is the **desk** system: Schibsted Grotesk, a yellow sidebar with the draggable course list, and course pages flooded with the course's own colour, on white (dark = night). The colour is stored in `courses.line` (picked once on import by `pickLine` in `shared/lines.ts` so courses don't clash; `routeStyle` exposes it as `--route`, and as `--route-text` for text on the page background). A course page is a route map with one stop per day (`client/lib/route-map.ts`). One YouTube player lives in `components/player/PlayerProvider.tsx`, above the pages: it docks into the lesson page, or into the corner elsewhere, so navigating must never remount its iframe. Every action also has a plain button; nothing may need dragging. Theater mode must keep fitting the window, on phones too. Never reuse courseit.xyz styling.
+- Verify UI changes in the browser, not just with tsc. The look is the **live line** system: Geist and Geist Mono, a top bar, near-white paper (dark = night), and every course is a metro line in its own colour with a small train marking where you are (`components/common/Train.tsx`). The home map is `client/lib/live-map.ts`; the lesson seek bar gets its stops from timestamps in the notes (`client/lib/key-moments.ts`). The colour is stored in `courses.line` (picked once on import by `pickLine` in `shared/lines.ts` so courses don't clash; `routeStyle` exposes it as `--route`, and as `--route-text` for text on the page background). A course page is a route map with one stop per day (`client/lib/route-map.ts`). One YouTube player lives in `components/player/PlayerProvider.tsx`, above the pages: it docks into the lesson page, or into the corner elsewhere, so navigating must never remount its iframe. Every action also has a plain button; nothing may need dragging. Theater mode must keep fitting the window, on phones too. Never reuse courseit.xyz styling.
 - The app is named **Tubewise**; `~/.courseit/` and the `courseit-prefs` storage key keep the old name on purpose, because renaming them orphans existing data.
 
 ---
@@ -91,3 +91,11 @@ They apply the same way whether you use the local CLI (`bun run agent …`) or t
 Short version: never edit the DB directly; `pending` lists the only lessons to do; `show` gives the transcript;
 `save` (or the MCP `save_notes` tool) validates, shuffles quiz answers and refuses template-looking notes;
 never redo finished lessons without an explicit request; write every lesson by hand from its own transcript.
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->

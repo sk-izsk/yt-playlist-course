@@ -1,7 +1,7 @@
 .dock {
   z-index: 30;
   overflow: hidden;
-  border-radius: 10px;
+  border-radius: 16px;
   background: #000;
   transform-origin: 0 0;
   view-transition-name: video;
@@ -34,7 +34,7 @@
   align-items: center;
   gap: 6px;
   padding: 8px;
-  background: #17151f;
+  background: #101826;
   color: #fff;
   font-size: 15px;
 }
@@ -59,7 +59,7 @@
   min-height: 36px;
   padding: 0 11px;
   border: 0;
-  border-radius: 6px;
+  border-radius: 999px;
   background: #ffffff26;
   color: #fff;
   font: inherit;

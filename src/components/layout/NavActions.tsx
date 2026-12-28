@@ -1,16 +1,19 @@
 "use client"
 
+import { SettingOutlined } from "@ant-design/icons"
+import { Button, Tag, Tooltip } from "antd"
 import Link from "next/link"
 import { useDbSource } from "@/client/hooks/useDbSource"
 import { useSession } from "@/client/hooks/useSession"
-import { logout } from "@/client/logout"
+import { LogoutButton } from "../auth/LogoutButton"
 import { NotificationBell } from "../notifications/NotificationBell"
 import { MobileMenu } from "./MobileMenu"
 import { ThemeToggle } from "./ThemeToggle"
 import styles from "./NavBar.module.css"
 
 /**
- * Under the courses on wide screens. Phones: only the bell stays inline; everything else moves into the ☰ sheet.
+ * Right side of the nav. Desktop: inline theme, settings, logout and the CTA.
+ * Phones: only the bell stays inline; everything else moves into the ☰ sheet.
  */
 export const NavActions = () => {
   const { user, canEdit, loading } = useSession()
@@ -18,39 +21,38 @@ export const NavActions = () => {
   return (
     <>
       {source === "backup" && (
-        <Link href="/settings" className={styles.backup}>
-          <span className={styles.desktopOnly}>Local backup, read-only</span>
-          <span className={styles.phoneOnly}>Backup</span>
+        <Link href="/settings">
+          <Tag color="warning" style={{ margin: 0 }}>
+            <span className={styles.desktopOnly}>Local backup, read-only</span>
+            <span className={styles.phoneOnly}>Backup</span>
+          </Tag>
         </Link>
       )}
-      <div className={styles.actions}>
+      {user && <NotificationBell />}
+      <div className={styles.desktop}>
+        <ThemeToggle />
+        {user && (
+          <Tooltip title="Settings">
+            <Link href="/settings" aria-label="Settings">
+              <Button
+                shape="circle"
+                type="text"
+                icon={<SettingOutlined />}
+                style={{ border: "1px solid var(--line)" }}
+              />
+            </Link>
+          </Tooltip>
+        )}
+        {user && <LogoutButton />}
         {canEdit && (
-          <Link href="/#add" className={styles.cta}>
+          <Link href="/#add" className={`${styles.cta} press`}>
             Add a course
           </Link>
         )}
         {!user && !loading && (
-          <Link href="/login" className={styles.cta}>
+          <Link href="/login" className={`${styles.cta} press`}>
             Log in
           </Link>
-        )}
-        {user && <NotificationBell className={`${styles.action} ${styles.bell}`} />}
-        {user && (
-          <Link href="/settings" className={styles.action}>
-            Settings
-          </Link>
-        )}
-        <Link href="/#courses" className={styles.action}>
-          Library
-        </Link>
-        <Link href="/#how" className={styles.action}>
-          How it works
-        </Link>
-        <ThemeToggle className={styles.action} />
-        {user && (
-          <button type="button" className={styles.action} onClick={logout}>
-            Log out
-          </button>
         )}
       </div>
       <MobileMenu />

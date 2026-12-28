@@ -10,10 +10,8 @@ const AppLayout = ({ children }: LayoutProps<"/">) => (
     <AutoSync />
     <div className={styles.shell}>
       <NavBar />
-      <div className={styles.page}>
-        <main>{children}</main>
-        <Footer />
-      </div>
+      <main>{children}</main>
+      <Footer />
     </div>
   </PlayerProvider>
 )

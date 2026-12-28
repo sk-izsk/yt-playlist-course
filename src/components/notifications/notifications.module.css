@@ -20,7 +20,7 @@
 
 .head h3 {
   margin-right: auto;
-  font-size: 23px;
+  font-size: 18px;
 }
 
 .empty {
@@ -35,7 +35,7 @@
   align-items: center;
   gap: 10px;
   padding: 10px 12px;
-  border-radius: 6px;
+  border-radius: 12px;
   background: var(--tint);
 }
 
@@ -60,7 +60,7 @@
   align-items: flex-start;
   gap: 10px;
   padding: 10px 12px;
-  border-radius: 6px;
+  border-radius: 12px;
   color: var(--ink) !important;
   transition: background 0.15s;
 }

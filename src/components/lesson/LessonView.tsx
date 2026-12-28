@@ -21,7 +21,7 @@ import styles from "./deck.module.css"
 
 const PLAIN = {}
 
-/** Watch on the left, read on the right. The video itself lives in PlayerDock, laid over the empty `.video` box. */
+/** The video with its line and keys, then what to read. The video itself lives in PlayerDock, laid over the empty `.video` box. */
 export const LessonView = ({ lesson }: { lesson: LessonDetail }) => {
   const toggle = useToggleComplete(lesson.token, lesson.course.token)
   const router = useRouter()
@@ -54,19 +54,17 @@ export const LessonView = ({ lesson }: { lesson: LessonDetail }) => {
           ]}
         />
       </div>
-      <div className={styles.two}>
-        <section className={styles.deck} aria-label="Player">
-          <div className={styles.video} ref={setBox} />
-          <ConfigProvider theme={theater ? onColorTheme : PLAIN}>
-            <PlayerKeys lesson={lesson} player={{ togglePlay, skip, jump, clock }} onTheater={toggleTheater} />
-            <PlayerBar />
-          </ConfigProvider>
-          <LessonList lesson={lesson} />
-        </section>
-        <div className={styles.read}>
-          <LessonHeader lesson={lesson} toggle={toggle} />
-          <LessonTabs lesson={lesson} player={player} active={tab} onChange={setTab} />
-        </div>
+      <section className={styles.deck} aria-label="Player">
+        <div className={styles.video} ref={setBox} />
+        <ConfigProvider theme={theater ? onColorTheme : PLAIN}>
+          <PlayerKeys lesson={lesson} player={{ togglePlay, skip, jump, clock }} onTheater={toggleTheater} />
+          <PlayerBar />
+        </ConfigProvider>
+        <LessonList lesson={lesson} />
+      </section>
+      <div className={styles.read}>
+        <LessonHeader lesson={lesson} toggle={toggle} />
+        <LessonTabs lesson={lesson} player={player} active={tab} onChange={setTab} />
       </div>
     </div>
   )

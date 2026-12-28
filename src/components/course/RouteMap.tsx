@@ -3,7 +3,8 @@
 import { useEffect, useMemo, useRef, useState } from "react"
 import type { PlanDay } from "@/client/lib/plan"
 import { layoutRoute } from "@/client/lib/route-map"
-import { humanDuration, thumbUrl } from "@/shared/format"
+import { humanDuration } from "@/shared/format"
+import { Train } from "../common/Train"
 import styles from "./route.module.css"
 
 interface Props {
@@ -24,7 +25,7 @@ const useWidth = () => {
   return { ref, width }
 }
 
-/** One stop per day. The solid part is behind you; the thumbnail rides to the day you pick. */
+/** One stop per day. The solid part is behind you; the train rides to the day you pick. */
 export const RouteMap = ({ days, today, picked, onPick }: Props) => {
   const { ref, width } = useWidth()
   const [all, setAll] = useState(false)
@@ -43,8 +44,12 @@ export const RouteMap = ({ days, today, picked, onPick }: Props) => {
       {width > 0 && now && here && (
         <div className={styles.map} style={{ height: route.height }}>
           <svg width={width} height={route.height} aria-hidden>
-            <path d={path} strokeOpacity=".35" />
-            <path d={path} strokeDasharray={`${now.at} 99999`} className={styles.behind} />
+            <path d={path} className={`${styles.line} ${styles.ahead}`} />
+            <path
+              d={path}
+              className={`${styles.line} ${styles.behind}`}
+              style={{ strokeDasharray: `${now.at} 99999` }}
+            />
           </svg>
           {days.slice(first, end).map((d, i) => (
             <button
@@ -60,9 +65,14 @@ export const RouteMap = ({ days, today, picked, onPick }: Props) => {
               {d.index + 1}
             </button>
           ))}
-          <div className={styles.train} style={{ offsetPath: `path("${path}")`, offsetDistance: `${here.at}px` }}>
-            <img src={thumbUrl(days[picked].lessons[0].videoId)} alt="" />
-          </div>
+          <svg
+            viewBox="-19 -11.5 38 23"
+            aria-hidden
+            className={styles.train}
+            style={{ offsetPath: `path("${path}")`, offsetDistance: `${here.at}px` }}
+          >
+            <Train />
+          </svg>
         </div>
       )}
       {(end - first < count || all) && (
