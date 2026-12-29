@@ -242,6 +242,20 @@
   margin: 32px auto 0;
 }
 
+/* The line gets the whole width; the keys and the options share the row below it. */
+@media (min-width: 1181px) and (min-height: 501px) {
+  [data-theater="true"] .panel {
+    display: contents;
+  }
+  [data-theater="true"] .panel > :first-child {
+    grid-column: 1 / -1;
+    margin: 4px 20px 0;
+  }
+  [data-theater="true"] .keys {
+    margin: 12px 0 14px 20px;
+  }
+}
+
 /* A smaller window: the options go under the keys. */
 @media (max-width: 1180px) {
   [data-theater="true"] .deck {

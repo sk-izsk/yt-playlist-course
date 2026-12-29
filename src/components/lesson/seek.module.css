@@ -120,15 +120,6 @@
   }
 }
 
-/* In theater the line shares its row with the speeds, too short for names. */
-[data-theater="true"] .stop span {
-  display: none;
-}
-
-[data-theater="true"] .times {
-  margin-top: 0;
-}
-
 /* Theater on a phone on its side (deck.module.css) has room for the line only. */
 @media (max-height: 500px) {
   [data-theater="true"] .times {
